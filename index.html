@@ -99,7 +99,7 @@
   .plus { position: fixed; right: 50px; bottom: 110px; font-weight: 800; font-size: 1.4rem; color: var(--orange); z-index: 21; pointer-events: none; animation: steigen 1s forwards; }
   @keyframes steigen { to { transform: translateY(-50px); opacity: 0; } }
   .levelup { text-align: center; background: linear-gradient(135deg, #fff6c9, #ffe0f0, #e9f6ff); border-radius: 20px; padding: 16px; margin: 16px 0; border: 3px solid var(--yellow); }
-  .levelup .bild { width: 160px; margin: 0 auto; }
+  .levelup .bild { width: 160px; margin: 0 auto; position: relative; }
   .levelup h2 { margin: 6px 0; }
   .mode:nth-child(6) { background: linear-gradient(135deg, #fff6c9, #ffe0f0); border-color: #ffb347; }
   .ch { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--bg); margin-bottom: 8px; border: 2px solid var(--border); }
@@ -109,6 +109,45 @@
   .toast { position: fixed; left: 50%; top: 80px; transform: translateX(-50%); background: #fff; border: 3px solid var(--yellow); border-radius: 18px; padding: 12px 20px; font-weight: 800; z-index: 60; box-shadow: 0 8px 24px rgba(0,0,0,.15); animation: toastAn 3.2s forwards; text-align: center; max-width: 90vw; }
   @keyframes toastAn { 0% { opacity: 0; transform: translate(-50%, -20px); } 10%, 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
   .blitzScore { font-size: 4rem; font-weight: 800; color: var(--orange); }
+  /* Übersichtliche Lernen-Seite */
+  h2.abschnitt { margin: 22px 4px 10px; font-size: 1.3rem; }
+  #modes { grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 600px) { #modes { grid-template-columns: repeat(2, 1fr); } }
+  #modes .mode { text-align: center; padding: 18px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  #modes .m-icon { font-size: 2.6rem; line-height: 1; }
+  #modes .mode strong { font-size: 1.05rem; }
+  details.klappe { padding: 0; }
+  details.klappe > summary { padding: 14px 20px; cursor: pointer; font-weight: 800; color: var(--purple); list-style: none; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  details.klappe > summary::-webkit-details-marker { display: none; }
+  details.klappe > summary::after { content: '▸'; margin-left: auto; transition: transform .2s; }
+  details.klappe[open] > summary::after { transform: rotate(90deg); }
+  details.klappe > :not(summary) { margin-left: 20px; margin-right: 20px; }
+  details.klappe[open] { padding-bottom: 14px; }
+  /* Kunststücke */
+  .figurKarte .bild { position: relative; cursor: pointer; }
+  .tricks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tricks button { font: inherit; font-size: .85rem; font-weight: 700; padding: 5px 10px; border-radius: 99px; border: 2px solid var(--border); background: #fff; color: var(--text); cursor: pointer; }
+  .tricks button:hover:not(:disabled) { border-color: var(--purple); background: var(--accent-soft); }
+  .tricks button:disabled { opacity: .45; cursor: default; }
+  .t-winken .figur-svg { animation: t-winken 1.2s ease-in-out; transform-origin: 50% 90%; }
+  .t-springen .figur-svg { animation: t-springen 1.1s ease-in-out; }
+  .t-tanzen .figur-svg { animation: t-tanzen 2s ease-in-out; transform-origin: 50% 95%; }
+  .t-fliegen .figur-svg { animation: t-fliegen 2.4s ease-in-out; }
+  .t-fliegen .fluegel { animation-duration: .25s !important; }
+  .t-purzelbaum .figur-svg { animation: t-purzel 1.3s ease-in-out; transform-origin: 50% 55%; }
+  .t-feuer .figur-svg, .t-zaubern .figur-svg, .t-regenbogen .figur-svg { animation: t-springen 1.1s ease-in-out; }
+  @keyframes t-winken { 20%, 60% { transform: rotate(-10deg); } 40%, 80% { transform: rotate(10deg); } }
+  @keyframes t-springen { 15% { transform: scale(1.1, .85); } 35% { transform: translateY(-45px) scale(.95, 1.08); } 50% { transform: scale(1.1, .88); } 70% { transform: translateY(-30px); } 85% { transform: scale(1.05, .92); } }
+  @keyframes t-tanzen { 0%, 100% { transform: none; } 12% { transform: translateX(-14px) rotate(-12deg); } 25% { transform: translateY(-14px); } 37% { transform: translateX(14px) rotate(12deg); } 50% { transform: translateY(-14px) scaleX(-1); } 62% { transform: translateX(-14px) rotate(-12deg) scaleX(-1); } 75% { transform: translateY(-14px) scaleX(-1); } 87% { transform: translateX(14px) rotate(12deg); } }
+  @keyframes t-fliegen { 25% { transform: translateY(-70px) rotate(-6deg); } 50% { transform: translate(18px, -80px) rotate(6deg); } 75% { transform: translate(-18px, -70px) rotate(-6deg); } }
+  @keyframes t-purzel { 20% { transform: translateY(-30px); } 70% { transform: translateY(-30px) rotate(360deg); } 100% { transform: rotate(360deg); } }
+  .effekt { position: absolute; pointer-events: none; font-size: 2rem; z-index: 3; }
+  .effekt.feuer { left: 62%; top: 38%; animation: feuer 1.2s ease-out forwards; }
+  @keyframes feuer { 0% { opacity: 0; transform: scale(.3); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateX(90px) scale(2.2); } }
+  .effekt.regenbogen { left: 50%; top: -10%; font-size: 7rem; transform: translateX(-50%); animation: bogen 2.4s ease-out forwards; z-index: 0; }
+  @keyframes bogen { 0% { opacity: 0; transform: translateX(-50%) scale(.3); } 30%, 75% { opacity: 1; transform: translateX(-50%) scale(1); } 100% { opacity: 0; } }
+  .effekt.stern { animation: stern 1.4s ease-out forwards; font-size: 1.4rem; }
+  @keyframes stern { 0% { opacity: 0; transform: scale(.2); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-40px) scale(1.3); } }
   .konfetti { position: fixed; top: -20px; width: 10px; height: 14px; z-index: 50; pointer-events: none; animation: fall linear forwards; }
   @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
   @keyframes hop { 40% { transform: scale(1.06); } }
@@ -221,21 +260,19 @@
   <section id="lernen" class="active">
     <div id="setup">
       <div class="card figurKarte" id="figurKarte"></div>
-      <div class="card" id="challengeKarte"></div>
-      <div class="card">
-        <h2>Wie möchtest du lernen?</h2>
-        <div class="modes" id="modes">
-          <button class="mode active" data-mode="karten"><strong>🃏 Karteikarten</strong><span>Umdrehen und selbst bewerten</span></button>
-          <button class="mode" data-mode="auswahl"><strong>✅ Multiple Choice</strong><span>Aus 4 Antworten wählen</span></button>
-          <button class="mode" data-mode="tippen"><strong>⌨️ Eintippen</strong><span>Übersetzung schreiben</span></button>
-          <button class="mode" data-mode="zuordnen"><strong>🔗 Zuordnen</strong><span>Paare verbinden</span></button>
-          <button class="mode" data-mode="buchstaben"><strong>🔤 Buchstabensalat</strong><span>Wort aus Buchstaben bauen</span></button>
-          <button class="mode" data-mode="blitz"><strong>⏱ Blitz-Challenge</strong><span>60 Sekunden – knackst du deinen Rekord?</span></button>
-        </div>
+      <h2 class="abschnitt">Was möchtest du spielen?</h2>
+      <div class="modes" id="modes">
+        <button class="mode" data-mode="karten" title="Umdrehen und selbst bewerten"><span class="m-icon">🃏</span><strong>Karteikarten</strong></button>
+        <button class="mode" data-mode="auswahl" title="Aus 4 Antworten wählen"><span class="m-icon">✅</span><strong>Richtige wählen</strong></button>
+        <button class="mode" data-mode="tippen" title="Übersetzung schreiben"><span class="m-icon">⌨️</span><strong>Eintippen</strong></button>
+        <button class="mode" data-mode="zuordnen" title="Paare verbinden"><span class="m-icon">🔗</span><strong>Zuordnen</strong></button>
+        <button class="mode" data-mode="buchstaben" title="Wort aus Buchstaben bauen"><span class="m-icon">🔤</span><strong>Buchstabensalat</strong></button>
+        <button class="mode" data-mode="blitz" title="60 Sekunden – knackst du deinen Rekord?"><span class="m-icon">⏱</span><strong>Blitz-Challenge</strong></button>
       </div>
-      <div class="card">
-        <h2>Einstellungen</h2>
-        <div class="row3">
+      <details class="card klappe" id="challengeKarte"></details>
+      <details class="card klappe" id="einstellungen">
+        <summary>⚙️ Einstellungen <span class="muted" id="einstInfo"></span></summary>
+        <div class="row3" style="margin-top:12px">
           <div>
             <label for="richtung">Richtung</label>
             <select id="richtung">
@@ -249,25 +286,24 @@
             <select id="auswahlThema"></select>
           </div>
           <div>
-            <label for="auswahlMenge">Welche Vokabeln</label>
+            <label for="anzahl">Wörter pro Runde</label>
+            <select id="anzahl">
+              <option>5</option><option selected>10</option><option>20</option><option value="999">alle</option>
+            </select>
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <div>
+            <label for="auswahlMenge">Welche Wörter</label>
             <select id="auswahlMenge">
               <option value="faellig">Was heute dran ist</option>
               <option value="schwer">Nur schwierige Wörter</option>
               <option value="alle">Alle zufällig</option>
             </select>
           </div>
-        </div>
-        <div class="row" style="margin-top:12px">
-          <div>
-            <label for="anzahl">Anzahl pro Runde</label>
-            <select id="anzahl">
-              <option>5</option><option selected>10</option><option>20</option><option value="999">alle</option>
-            </select>
-          </div>
           <div style="display:flex;align-items:flex-end"><span class="muted" id="setupInfo"></span></div>
         </div>
-        <div class="actions"><button class="btn primary" id="startBtn">🚀 Los geht's!</button></div>
-      </div>
+      </details>
     </div>
     <div id="quiz" class="card" hidden></div>
   </section>
@@ -323,7 +359,9 @@
         <h2 style="margin:0;flex:1">Meine Vokabeln <span class="muted" id="anzahlInfo"></span></h2>
         <input type="search" id="suche" placeholder="Suchen…" style="max-width:220px">
         <select id="filterThema" style="max-width:180px"></select>
+        <button class="btn small" id="allePruefenBtn" title="Rechtschreibung und Übersetzung aller angezeigten Vokabeln prüfen">🔍 Alle prüfen</button>
       </div>
+      <div id="pruefErgebnis"></div>
       <div style="overflow-x:auto">
         <table>
           <thead><tr><th>Englisch</th><th>Deutsch</th><th>Thema</th><th title="Lernkartei-Fach">Fach</th><th></th></tr></thead>
@@ -513,7 +551,7 @@
       .sort((a, b) => a.en.localeCompare(b.en, 'en'));
     $('anzahlInfo').textContent = `(${l.length} von ${daten.vokabeln.length})`;
     $('liste').innerHTML = l.map(v => `<tr>
-      <td><strong>${esc(v.en)}</strong>${v.bsp ? `<div class="muted">${esc(v.bsp)}</div>` : ''}</td>
+      <td>${auffaellig.has(v.id) ? '<span title="Bitte prüfen">⚠️</span> ' : ''}<strong>${esc(v.en)}</strong>${v.bsp ? `<div class="muted">${esc(v.bsp)}</div>` : ''}</td>
       <td>${esc(v.de)}</td><td><span class="tag">${esc(v.thema)}</span></td><td><span class="box">${v.fach}</span></td>
       <td class="act"><button class="btn small" data-edit="${v.id}" title="Bearbeiten">✏️</button>
       <button class="btn small" data-del="${v.id}" title="Löschen">🗑</button></td></tr>`).join('')
@@ -521,19 +559,64 @@
   }
   $('suche').oninput = renderListe;
   $('filterThema').onchange = renderListe;
+
+  // ---------- Bestehende Vokabeln prüfen ----------
+  const auffaellig = new Set();
+  let pruefBefunde = [], pruefAnzahl = 0;
+  function renderBefunde(anzahl) {
+    const E = $('pruefErgebnis');
+    if (!pruefBefunde.length) { E.innerHTML = `<div class="pruef ok">✔ Alle ${anzahl} Wörter sehen gut aus!</div>`; return; }
+    E.innerHTML = `<div class="pruef warn"><strong>⚠ ${pruefBefunde.length} von ${anzahl} Wörtern solltest du prüfen:</strong>`
+      + pruefBefunde.map(({ v, p }) => `<div style="border-top:1px solid var(--border);padding-top:8px;margin-top:8px">
+        <strong>${esc(v.en)}</strong> = <strong>${esc(v.de)}</strong><ul>${p.warnungen.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
+        ${p.fixes.map((f, i) => `<button class="btn small vs" data-fix="${v.id}" data-i="${i}">✔ ${esc(f.alt)} → ${esc(f.neu)}</button>`).join('')}
+        <button class="btn small vs" data-bearb="${v.id}">✏️ Bearbeiten</button>
+        <button class="btn small vs" data-ok="${v.id}">Passt so</button></div>`).join('') + '</div>';
+  }
+  $('allePruefenBtn').onclick = async () => {
+    const B = $('allePruefenBtn'), th = $('filterThema').value;
+    const liste = daten.vokabeln.filter(v => !th || v.thema === th);
+    if (!liste.length) return;
+    B.disabled = true; auffaellig.clear(); pruefBefunde = [];
+    $('pruefErgebnis').innerHTML = '';
+    for (let i = 0; i < liste.length; i++) {
+      B.textContent = `⏳ ${i + 1} / ${liste.length}`;
+      const v = liste[i], p = await pruefeVokabel(v.en, v.de, v.id, $('onlinePruefen').checked);
+      if (p.fehler.length || p.warnungen.length) { pruefBefunde.push({ v, p }); auffaellig.add(v.id); }
+    }
+    B.disabled = false; B.textContent = '🔍 Alle prüfen';
+    pruefAnzahl = liste.length;
+    renderBefunde(liste.length); renderListe();
+  };
+  $('pruefErgebnis').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const id = b.dataset.fix || b.dataset.bearb || b.dataset.ok;
+    const befund = pruefBefunde.find(x => x.v.id === id);
+    if (b.dataset.bearb) return bearbeiten(id);
+    if (b.dataset.fix) {
+      const f = befund.p.fixes[+b.dataset.i], v = befund.v;
+      v[f.feld] = v[f.feld].includes(f.alt) ? v[f.feld].replace(f.alt, f.neu) : f.neu;
+      speichern(); konfetti(15);
+    }
+    pruefBefunde = pruefBefunde.filter(x => x !== befund); auffaellig.delete(id);
+    renderBefunde(pruefAnzahl); renderListe();
+  };
   $('liste').onclick = e => {
     const ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-del]');
-    if (ed) {
-      const v = daten.vokabeln.find(x => x.id === ed.dataset.edit);
-      $('editId').value = v.id; $('fEn').value = v.en; $('fDe').value = v.de; $('fThema').value = v.thema; $('fBsp').value = v.bsp;
-      $('formTitel').textContent = 'Vokabel bearbeiten'; $('speichernBtn').textContent = '💾 Speichern'; $('abbrechenBtn').hidden = false;
-      window.scrollTo({ top: 0, behavior: 'smooth' }); $('fEn').focus();
-    }
+    if (ed) bearbeiten(ed.dataset.edit);
     if (del) {
       const v = daten.vokabeln.find(x => x.id === del.dataset.del);
       if (confirm(`„${v.en}“ wirklich löschen?`)) { daten.vokabeln = daten.vokabeln.filter(x => x !== v); speichern(); renderListe(); }
     }
   };
+  function bearbeiten(id) {
+    {
+      const v = daten.vokabeln.find(x => x.id === id);
+      $('editId').value = v.id; $('fEn').value = v.en; $('fDe').value = v.de; $('fThema').value = v.thema; $('fBsp').value = v.bsp;
+      $('formTitel').textContent = 'Vokabel bearbeiten'; $('speichernBtn').textContent = '💾 Speichern'; $('abbrechenBtn').hidden = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' }); $('fEn').focus();
+    }
+  }
   function formLeeren() {
     $('vokForm').reset(); $('editId').value = '';
     $('formTitel').textContent = 'Neue Vokabel'; $('speichernBtn').textContent = '＋ Hinzufügen'; $('abbrechenBtn').hidden = true;
@@ -550,28 +633,43 @@
       const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${von}|${nach}`, { signal: ctl.signal });
       const d = await r.json();
       const liste = [d.responseData && d.responseData.translatedText, ...(d.matches || []).filter(m => m.quality === undefined || +m.quality >= 50).map(m => m.translation)]
-        .filter(s => s && s.length < 60 && !/MYMEMORY|QUERY LENGTH|\?/i.test(s) && !(s.length > 2 && s === s.toUpperCase()) && norm(s) !== norm(text)).map(s => s.trim().replace(/[.,;!]+$/, ''));
+        .filter(s => s && s.length > 1 && s.length < 60 && !/MYMEMORY|QUERY LENGTH|google|übersetz|translat|\?|-$/i.test(s) && !(s.length > 2 && s === s.toUpperCase()) && norm(s) !== norm(text)).map(s => s.trim().replace(/[.,;!]+$/, ''));
       return cache[k] = [...new Map(liste.map(s => [norm(s), s])).values()].slice(0, 6);
     } finally { clearTimeout(t); }
   }
   // Rechtschreibung: gibt es die Wörter im Wiktionary? Liefert die unbekannten Wörter zurück.
-  async function unbekannteWoerter(text, sprache) {
-    const woerter = [...new Set(norm(text).split(/[ ;\/]+/).filter(w => w.length > 2 && !/^(to|the|der|die|das|sich|etw|jdn|jdm|sb|sth)$/.test(w)))].slice(0, 6);
-    if (!woerter.length) return [];
-    const varianten = w => [w, w[0].toUpperCase() + w.slice(1)];
-    const titel = woerter.flatMap(varianten);
+  // Liefert { unbekannt: [...], gross: [...] } – gross = deutsches Nomen, das kleingeschrieben wurde
+  async function rechtschreibung(text, sprache) {
+    const woerter = [...new Set(text.trim().replace(/[.,!?:"'()]/g, ' ').split(/[\s;\/]+/)
+      .filter(w => w.length > 2 && !/^(to|the|der|die|das|ein|eine|sich|etw|jdn|jdm|sb|sth)$/i.test(w)))].slice(0, 6);
+    if (!woerter.length) return { unbekannt: [], gross: [] };
+    const klein = w => w[0].toLowerCase() + w.slice(1), gross = w => w[0].toUpperCase() + w.slice(1);
+    const titel = [...new Set(woerter.flatMap(w => [klein(w), gross(w)]))];
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000);
     try {
-      const r = await fetch(`https://${sprache}.wiktionary.org/w/api.php?action=query&format=json&origin=*&redirects=1&titles=${encodeURIComponent(titles(titel))}`, { signal: ctl.signal });
+      const r = await fetch(`https://${sprache}.wiktionary.org/w/api.php?action=query&format=json&origin=*&redirects=1${sprache === 'de' ? '&prop=categories&cllimit=max&clcategories=' + encodeURIComponent(DE_KAT.map(k => 'Kategorie:' + k).join('|')) : ''}&titles=${encodeURIComponent(titles(titel))}`, { signal: ctl.signal });
       const d = await r.json();
-      const gefunden = new Set();
-      for (const p of Object.values(d.query.pages || {})) if (!('missing' in p)) gefunden.add(p.title.toLowerCase());
-      for (const x of d.query.normalized || []) if (gefunden.has(x.to.toLowerCase())) gefunden.add(x.from.toLowerCase());
-      for (const x of d.query.redirects || []) if (gefunden.has(x.to.toLowerCase())) gefunden.add(x.from.toLowerCase());
-      return woerter.filter(w => !gefunden.has(w));
+      const da = new Set(), katMap = new Map(), umleitung = new Map();
+      for (const p of Object.values(d.query.pages || {})) if (!('missing' in p)) {
+        da.add(p.title); katMap.set(p.title, new Set((p.categories || []).map(c => c.title.replace(/^Kategorie:/, ''))));
+      }
+      for (const x of d.query.redirects || []) if (da.has(x.to)) { da.add(x.from); umleitung.set(x.from, x.to); }
+      for (const x of d.query.normalized || []) if (da.has(x.to)) da.add(x.from);
+      const kat = t => katMap.get(t) || katMap.get(umleitung.get(t)) || new Set();
+      // eigenständiges deutsches Wort genau in dieser Schreibung: keine Weiterleitung, nicht nur gebeugte Form
+      const eigen = t => { const c = kat(t); return !umleitung.has(t) && c.has('Deutsch')
+        && (!c.has('Konjugierte Form (Deutsch)') && !c.has('Deklinierte Form (Deutsch)') || DE_WORTART.some(w => c.has(w))); };
+      const nomen = t => { const c = kat(t); return c.has('Substantiv (Deutsch)') || c.has('Deklinierte Form (Deutsch)'); };
+      return {
+        unbekannt: woerter.filter(w => !da.has(klein(w)) && !da.has(gross(w))),
+        // Kleingeschrieben eingegeben, aber im Wörterbuch nur großgeschrieben → Nomen
+        gross: sprache === 'de' ? woerter.filter(w => w === klein(w) && w !== gross(w) && !eigen(w) && nomen(gross(w))).map(gross) : []
+      };
     } finally { clearTimeout(t); }
   }
   const titles = l => l.join('|');
+  const DE_WORTART = ['Verb', 'Adjektiv', 'Adverb', 'Präposition', 'Konjunktion', 'Pronomen', 'Numerale', 'Partikel', 'Interjektion'].map(w => w + ' (Deutsch)');
+  const DE_KAT = ['Deutsch', 'Substantiv (Deutsch)', 'Konjugierte Form (Deutsch)', 'Deklinierte Form (Deutsch)', ...DE_WORTART];
 
   // gleich = richtig (auch als ganzes Wort in einer längeren Wendung); aehnlich = vermutlich Tippfehler
   const gleich = (a, b) => { a = norm(a); b = norm(b); return a === b || a.split(' ').includes(b) || b.split(' ').includes(a); };
@@ -579,7 +677,7 @@
 
   // liefert { fehler: [...], warnungen: [...], vorschlaege: [...], online: true/false/null }
   async function pruefeVokabel(en, de, eigeneId, online) {
-    const fehler = [], warnungen = [];
+    const fehler = [], warnungen = [], fixes = [];
     const des = de.split(';').map(s => s.trim()).filter(Boolean);
     if (!en.trim() || !des.length) fehler.push('Englisch und Deutsch müssen ausgefüllt sein.');
     if (norm(en) && des.some(d => norm(d) === norm(en)) && en.length > 3) warnungen.push('Englisch und Deutsch sind gleich – ist das wirklich die Übersetzung?');
@@ -591,27 +689,49 @@
     let vorschlaege = [], onlineOk = null;
     if (online && !fehler.length) {
       try {
-        const [unbekEn, unbekDe] = await Promise.all([unbekannteWoerter(en, 'en').catch(() => []), unbekannteWoerter(des.join(' '), 'de').catch(() => [])]);
-        for (const w of unbekEn) warnungen.push(`Rechtschreibung: „${w}“ steht nicht im englischen Wörterbuch – Tippfehler?`);
-        for (const w of unbekDe) warnungen.push(`Rechtschreibung: „${w}“ steht nicht im deutschen Wörterbuch – Tippfehler?`);
+        const leer = { unbekannt: [], gross: [] };
+        const [rsEn, rsDe] = await Promise.all([rechtschreibung(en, 'en').catch(() => leer), rechtschreibung(des.join(' ; '), 'de').catch(() => leer)]);
+        const unbekEn = rsEn.unbekannt;
         vorschlaege = await uebersetzungen(en.trim(), 'en', 'de');
+        const ohneArt = vorschlaege.map(v => v.replace(/^(der|die|das|ein|eine) /i, ''));
+        // Nomen kleingeschrieben? (laut Wiktionary nur großgeschrieben ein deutsches Wort)
+        for (const W of rsDe.gross) {
+          warnungen.push(`Großschreibung: Nomen schreibt man groß – „${W}“.`);
+          fixes.push({ feld: 'de', alt: W[0].toLowerCase() + W.slice(1), neu: W });
+        }
+        for (const w of rsDe.unbekannt) {
+          const tipp = ohneArt.find(v => aehnlich(v, w));
+          warnungen.push(`Rechtschreibung: „${w}“ steht nicht im deutschen Wörterbuch.${tipp ? ` Meintest du „${tipp}“?` : ' Tippfehler?'}`);
+          if (tipp) fixes.push({ feld: 'de', alt: w, neu: tipp });
+        }
+        for (const w of unbekEn) warnungen.push(`Rechtschreibung: „${w}“ steht nicht im englischen Wörterbuch – Tippfehler?`);
         // Gegenrichtung: Deutsch → Englisch
         const zurueck = (await Promise.all(des.slice(0, 2).map(d => uebersetzungen(d, 'de', 'en')))).flat();
         const enExakt = zurueck.some(v => gleich(v, en));
         let ok = enExakt || des.some(d => vorschlaege.some(v => gleich(v, d)));
-        const enTipp = !enExakt && zurueck.find(v => aehnlich(v, en));
-        if (ok && enTipp && !unbekEn.length) warnungen.push(`Tippfehler im englischen Wort? Meintest du „${enTipp}“?`);
+        const nurBeugung = (a, b) => { a = norm(a); b = norm(b); return [a + 's', a + 'es', a + 'ed', a + 'ing'].includes(b) || [b + 's', b + 'es', b + 'ed', b + 'ing'].includes(a); };
+        const enTipp = !enExakt && zurueck.find(v => aehnlich(v, en) && !nurBeugung(v, en));
+        const enNeu = t => /^[a-z]/.test(en.trim()) ? t.toLowerCase() : t;
+        if (ok && enTipp && !unbekEn.length) {
+          warnungen.push(`Tippfehler im englischen Wort? Meintest du „${enNeu(enTipp)}“?`);
+          fixes.push({ feld: 'en', alt: en.trim(), neu: enNeu(enTipp) });
+        }
         onlineOk = ok;
         if (!ok) {
           const tippDe = vorschlaege.find(v => des.some(d => aehnlich(v, d)));
-          const tippEn = zurueck.find(v => aehnlich(v, en));
-          if (tippDe) warnungen.push(`Tippfehler? Meintest du „${tippDe}“?`);
-          else if (tippEn) warnungen.push(`Tippfehler im englischen Wort? Meintest du „${tippEn}“?`);
-          else warnungen.push('Das Wörterbuch kennt diese Übersetzung nicht – bitte nochmal nachschauen.');
+          const tippEn = zurueck.find(v => aehnlich(v, en) && !nurBeugung(v, en));
+          if (tippDe && !rsDe.unbekannt.length) {
+            warnungen.push(`Tippfehler? Meintest du „${tippDe}“?`);
+            fixes.push({ feld: 'de', alt: des.find(d => aehnlich(tippDe, d)), neu: tippDe });
+          } else if (tippDe) { /* schon bei der Rechtschreibung gemeldet */ }
+          else if (tippEn) {
+            warnungen.push(`Tippfehler im englischen Wort? Meintest du „${enNeu(tippEn)}“?`);
+            fixes.push({ feld: 'en', alt: en.trim(), neu: enNeu(tippEn) });
+          } else warnungen.push('Das Wörterbuch kennt diese Übersetzung nicht – bitte nochmal nachschauen.');
         }
       } catch (err) { onlineOk = null; }
     }
-    return { fehler, warnungen, vorschlaege, online: onlineOk };
+    return { fehler, warnungen, vorschlaege, fixes, online: onlineOk };
   }
 
   function zeigePruefung(p, mitSpeichern) {
@@ -784,6 +904,33 @@
     return `<svg class="figur-svg" viewBox="0 0 200 200" role="img" aria-label="Deine Figur">${o.join('')}</svg>`;
   }
 
+  // ---------- Kunststücke: mit jeder Stufe lernt die Figur etwas Neues ----------
+  const TRICKS = [
+    { id: 'winken', name: '👋 Winken', ab: 3, sagt: 'Hallo du! 👋' },
+    { id: 'springen', name: '🦘 Springen', ab: 4, sagt: 'Hopp, hopp! 🦘' },
+    { id: 'tanzen', name: '💃 Tanzen', ab: 5, sagt: 'Ich tanze für dich! 💃' },
+    { id: 'fliegen', name: '🕊️ Fliegen', ab: 6, sagt: 'Ich kann fliegen! 🕊️' },
+    { id: 'purzelbaum', name: '🤸 Purzelbaum', ab: 7, sagt: 'Huiii! 🤸' },
+    { id: 'feuer', name: '🔥 Feuer spucken', ab: 8, sagt: 'Ein echter Drache! 🔥' },
+    { id: 'zaubern', name: '✨ Zaubern', ab: 9, sagt: 'Abrakadabra! ✨' },
+    { id: 'regenbogen', name: '🌈 Regenbogen', ab: 10, sagt: 'Ein Regenbogen nur für dich! 🌈' }
+  ];
+  const tricksFrei = () => TRICKS.filter(t => t.ab <= stufeVon(figur().xp));
+  function trick(el, id) {
+    if (!el) return;
+    const t = TRICKS.find(x => x.id === id);
+    TRICKS.forEach(x => el.classList.remove('t-' + x.id));
+    void el.offsetWidth; el.classList.add('t-' + id);
+    setTimeout(() => el.classList.remove('t-' + id), 2500);
+    const effekt = (cls, txt, css) => { const e = document.createElement('span'); e.className = 'effekt ' + cls; e.textContent = txt; if (css) e.style.cssText += css; el.appendChild(e); setTimeout(() => e.remove(), 2500); };
+    if (id === 'feuer') { effekt('feuer', '🔥'); setTimeout(() => effekt('feuer', '🔥'), 250); setTimeout(() => effekt('feuer', '🔥'), 500); }
+    if (id === 'zaubern') for (let i = 0; i < 8; i++) setTimeout(() => effekt('stern', '✨', `left:${Math.random() * 90}%;top:${Math.random() * 80}%`), i * 120);
+    if (id === 'regenbogen') { effekt('regenbogen', '🌈'); konfetti(40); }
+    const blase = $('figurBlase');
+    if (blase && t && el.closest('#figurKarte')) blase.textContent = t.sagt;
+  }
+  function zufallsTrick(el) { const f = tricksFrei(); if (f.length) trick(el, zufall(f).id); }
+
   function renderFigur(faellig) {
     const f = figur(), K = $('figurKarte');
     if (!f.farbe) {
@@ -811,9 +958,17 @@
       : 'Alles geübt – ich bin sooo satt und stark! 💪';
     K.innerHTML = `<div class="bild">${figurSVG(info.s, f.farbe, schlaf)}</div><div class="info">
       <h2>${esc(f.name)}</h2><div class="stufe">Stufe ${info.s}: ${esc(info.name)}${f.serie > 1 && !schlaf ? ` · 🔥 ${f.serie} Tage in Folge` : ''}</div>
-      <div class="blase">${text}</div>
+      <div class="blase" id="figurBlase">${text}</div>
       <div class="xpbar"><div style="width:${anteil}%"></div></div>
-      <div class="muted">⭐ ${f.xp} Punkte – noch ${info.bis - f.xp} bis: ${esc(info.neu)}</div></div>`;
+      <div class="muted">⭐ ${f.xp} Punkte – noch ${info.bis - f.xp} bis: ${esc(info.neu)}</div>
+      <div class="tricks">${info.s < 3 ? '<span class="muted">🥚 Wenn ich geschlüpft bin, lerne ich Kunststücke!</span>' : TRICKS.map(t => t.ab <= info.s
+        ? `<button data-trick="${t.id}">${t.name}</button>` : `<button disabled title="Lerne ich ab Stufe ${t.ab}">🔒 Stufe ${t.ab}</button>`).join('')}</div></div>`;
+    const bild = K.querySelector('.bild');
+    K.querySelectorAll('[data-trick]').forEach(b => b.onclick = () => trick(bild, b.dataset.trick));
+    bild.onclick = () => info.s < 3 ? (bild.classList.remove('huepf'), void bild.offsetWidth, bild.classList.add('huepf')) : zufallsTrick(bild);
+    // ab und zu von selbst ein Kunststück zeigen
+    clearInterval(renderFigur.uhr);
+    renderFigur.uhr = setInterval(() => { if (!$('setup').hidden && document.visibilityState === 'visible' && Math.random() < .5) zufallsTrick($('figurKarte').querySelector('.bild')); }, 7000);
   }
   // Zeigt nach einer Runde, ob die Figur gewachsen ist
   function wachstumsBlock(zusatz) {
@@ -823,7 +978,8 @@
     if (neueStufe > f.gesehen) {
       f.gesehen = neueStufe; speichern(); setTimeout(() => konfetti(140), 300);
       return `<div class="levelup"><div class="bild">${figurSVG(neueStufe, f.farbe)}</div><h2>🎉 ${esc(f.name)} ist gewachsen!</h2>
-        <p style="margin:0"><strong>Stufe ${neueStufe}: ${esc(info.name)}</strong><br>${esc(neueStufe <= 10 ? STUFEN[neueStufe - 1].neu : 'Noch ein Level stärker!')}</p></div>`;
+        <p style="margin:0"><strong>Stufe ${neueStufe}: ${esc(info.name)}</strong><br>${esc(neueStufe <= 10 ? STUFEN[neueStufe - 1].neu : 'Noch ein Level stärker!')}</p>
+        ${(() => { const t = TRICKS.find(x => x.ab === neueStufe); if (t) setTimeout(() => trick(document.querySelector('.levelup .bild'), t.id), 900); return t ? `<p style="margin:6px 0 0;font-size:1.15rem"><strong>Neues Kunststück: ${t.name}!</strong></p>` : ''; })()}</div>`;
     }
     return `<p class="muted" style="text-align:center">⭐ ${esc(f.name)} hat ${f.xp} Punkte${zusatz} – noch ${info.bis - f.xp} bis zur nächsten Stufe.</p>`;
   }
@@ -875,11 +1031,12 @@
   }
   function renderChallenges() {
     const T = tagesChallenges(), fertig = T.aufgaben.filter(a => a.wert >= a.ziel).length;
-    $('challengeKarte').innerHTML = `<h2>🎯 Heutige Challenges <span class="muted">(${fertig} von 3)</span></h2>`
+    $('challengeKarte').innerHTML = `<summary>🎯 Heutige Challenges <span>${T.aufgaben.map(a => a.wert >= a.ziel ? '✅' : '⚪').join('')}</span>
+      <span class="muted">${fertig} von 3 geschafft · ⏱ Rekord ${daten.rekord || 0}</span></summary>`
       + T.aufgaben.map(a => { const ok = a.wert >= a.ziel; return `<div class="ch${ok ? ' fertig' : ''}"><span class="ch-icon">${ok ? '✅' : '🎯'}</span>
         <div style="flex:1"><div><strong>${esc(a.text)}</strong></div><div class="xpbar klein"><div style="width:${Math.min(100, a.wert / a.ziel * 100)}%"></div></div></div>
         <span class="muted" style="white-space:nowrap">${Math.min(a.wert, a.ziel)}/${a.ziel} · +30 ⭐</span></div>`; }).join('')
-      + `<p class="muted" style="margin-bottom:0">${T.bonus ? '🏆 Alle geschafft – du bist super!' : 'Schaffst du alle drei? Dann gibt es +50 ⭐ Bonus!'} · ⏱ Blitz-Rekord: <strong>${daten.rekord || 0}</strong> Punkte</p>`;
+      + `<p class="muted" style="margin-bottom:0">${T.bonus ? '🏆 Alle geschafft – du bist super!' : 'Schaffst du alle drei? Dann gibt es +50 ⭐ Bonus!'}</p>`;
   }
 
   // ---------- Blitz-Challenge: 60 Sekunden ----------
@@ -962,7 +1119,8 @@
     if (!f.farbe || !runde) return;
     const M = $('miniFigur');
     if (stufeVon(f.xp) !== stufeVon(f.xp - n)) miniFigur(true);
-    M.classList.remove('huepf'); void M.offsetWidth; M.classList.add('huepf');
+    if (tricksFrei().length) { const t = zufall(tricksFrei().filter(t => ['springen', 'tanzen', 'purzelbaum', 'winken'].includes(t.id)).concat(tricksFrei().slice(0, 1))); trick(M, t.id); }
+    else { M.classList.remove('huepf'); void M.offsetWidth; M.classList.add('huepf'); }
     const p = document.createElement('div'); p.className = 'plus'; p.textContent = '+' + n;
     document.body.appendChild(p); setTimeout(() => p.remove(), 1000);
   }
@@ -971,8 +1129,7 @@
   let modus = 'karten';
   $('modes').onclick = e => {
     const b = e.target.closest('.mode'); if (!b) return;
-    modus = b.dataset.mode;
-    document.querySelectorAll('.mode').forEach(m => m.classList.toggle('active', m === b));
+    modus = b.dataset.mode; starten();
   };
   function pool() {
     const th = $('auswahlThema').value, menge = $('auswahlMenge').value, jetzt = Date.now();
@@ -992,14 +1149,17 @@
     $('setupInfo').textContent = `${daten.vokabeln.length} Vokabeln, davon ${f} heute dran.`;
     renderFigur(f);
     renderChallenges();
+    const sel = id => $(id).options[$(id).selectedIndex].text;
+    $('einstInfo').textContent = `${sel('richtung')} · ${sel('auswahlThema')} · ${$('anzahl').value === '999' ? 'alle' : $('anzahl').value} Wörter`;
   }
-  ['auswahlThema', 'auswahlMenge'].forEach(id => $(id).onchange = renderSetup);
+  ['auswahlThema', 'auswahlMenge', 'richtung', 'anzahl'].forEach(id => $(id).onchange = renderSetup);
 
   // ---------- Lernen: Runde ----------
   let runde = null;
-  $('startBtn').onclick = () => {
+  function starten() {
     if (modus === 'blitz') return blitzStart();
     const min = modus === 'zuordnen' ? 3 : modus === 'auswahl' ? 2 : 1;
+    // (Kachel-Klick startet direkt)
     let l = pool().slice(0, +$('anzahl').value);
     if (modus === 'zuordnen') l = l.slice(0, Math.min(l.length, 6 * Math.ceil(l.length / 6)));
     if (l.length < min) { alert('Zu wenige Vokabeln für diese Auswahl. Füge welche hinzu oder ändere Thema/Filter.'); return; }
@@ -1106,7 +1266,11 @@
         const r = pruefe($('tIn').value, q.antworten);
         $('tIn').disabled = true; Q.querySelector('#tForm .actions').hidden = true;
         antwortGegeben(r !== 'falsch');
-        zeigeFeedback(r !== 'falsch', q, r === 'fast' ? 'Fast richtig – achte auf die Schreibweise!' : '');
+        const ohneArtikel = x => x.trim().replace(/^(der|die|das|ein|eine) /i, '');
+        const treffer = q.antworten.find(l => norm(l) === norm($('tIn').value));
+        const grossHinweis = treffer && /^[A-ZÄÖÜ]/.test(ohneArtikel(treffer)) && /^[a-zäöü]/.test(ohneArtikel($('tIn').value))
+          ? `Tipp: „${ohneArtikel(treffer)}“ schreibt man groß – es ist ein Nomen.` : '';
+        zeigeFeedback(r !== 'falsch', q, r === 'fast' ? 'Fast richtig – achte auf die Schreibweise!' : grossHinweis);
       };
       runde.taste = e => { if (e.key === 'Enter' && !$('wBox').hidden) { e.preventDefault(); weiter(); } };
     }
