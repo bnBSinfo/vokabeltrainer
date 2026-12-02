@@ -97,6 +97,7 @@
   .farbwahl button.sel { box-shadow: 0 0 0 4px var(--purple); transform: scale(1.12); }
   #miniFigur { position: fixed; right: 14px; bottom: 14px; width: 96px; z-index: 20; display: none; pointer-events: none; }
   #miniFigur.an { display: block; }
+  .plus.minus { color: var(--bad); }
   .plus { position: fixed; right: 50px; bottom: 110px; font-weight: 800; font-size: 1.4rem; color: var(--orange); z-index: 21; pointer-events: none; animation: steigen 1s forwards; }
   @keyframes steigen { to { transform: translateY(-50px); opacity: 0; } }
   .levelup { text-align: center; background: linear-gradient(135deg, #fff6c9, #ffe0f0, #e9f6ff); border-radius: 20px; padding: 16px; margin: 16px 0; border: 3px solid var(--yellow); }
@@ -414,7 +415,7 @@
 <script>
 (() => {
   'use strict';
-  const VERSION = '1.11';
+  const VERSION = '1.12';
   const KEY = 'vokabeltrainer.v1';
   // Wiederholungsabstände pro Fach in Tagen (Fach 1–5)
   const ABSTAND = [0, 0, 1, 3, 7, 14];
@@ -1308,7 +1309,7 @@
         runde.score += runde.combo >= 3 ? 2 : 1; runde.richtig++;
         punkte(3); challenge('richtig');
         if (runde.combo % 5 === 0) { konfetti(30); toast(`🔥 ${runde.combo}er-Combo!`); }
-      } else { btns[i].classList.add('wrong'); runde.combo = 0; runde.falsch.push(v); }
+      } else { btns[i].classList.add('wrong'); runde.combo = 0; runde.falsch.push(v); punkte(-2); }
       setTimeout(() => { if (runde && runde.modus === 'blitz' && !runde.vorbei) blitzFrage(); }, ok ? 350 : 1000);
     };
     btns.forEach((b, i) => b.onclick = () => waehle(i));
@@ -1341,13 +1342,21 @@
     if (an && f.farbe) M.innerHTML = figurBild(stufeVon(f.xp), f.farbe, false);
   }
   function punkte(n) {
-    const f = figur();
-    f.xp += n;
+    const f = figur(), alt = f.xp;
+    // Abzug bei Fehlern – aber nie unter den Anfang der aktuellen Stufe, damit die Figur nicht schrumpft
+    f.xp = n < 0 ? Math.max(stufenInfo(alt).von, alt + n) : alt + n;
+    const diff = f.xp - alt;
     if (f.tag !== heute()) {
       const gestern = heute(new Date(Date.now() - TAG));
       f.serie = f.tag === gestern ? f.serie + 1 : 1; f.tag = heute();
     }
     if (!f.farbe || !runde) return;
+    if (n < 0) {
+      if (!diff) return;
+      const p = document.createElement('div'); p.className = 'plus minus'; p.textContent = '−' + (-diff);
+      document.body.appendChild(p); setTimeout(() => p.remove(), 1000);
+      return;
+    }
     const M = $('miniFigur');
     if (stufeVon(f.xp) !== stufeVon(f.xp - n)) miniFigur(true);
     if (tricksFrei().length) { const t = zufall(tricksFrei().filter(t => ['springen', 'tanzen', 'purzelbaum', 'winken'].includes(t.id)).concat(tricksFrei().slice(0, 1))); trick(M, t.id); }
@@ -1404,7 +1413,7 @@
   function bewerten(v, ok) {
     if (ok) { v.richtig++; v.fach = Math.min(5, v.fach + 1); }
     else { v.falsch++; v.fach = 1; }
-    punkte(ok ? 10 : 1);
+    punkte(ok ? 10 : -5);
     if (ok) challenge('richtig');
     v.faellig = Date.now() + ABSTAND[v.fach] * TAG;
     speichern();
@@ -1591,7 +1600,7 @@
     const pz = gesamt ? Math.round(runde.richtig / gesamt * 100) : 0;
     daten.runden = (daten.runden || 0) + 1;
     const f = figur();
-    const bonus = gesamt >= 3 ? 10 + (pz === 100 ? 20 : 0) : 0;
+    const bonus = gesamt >= 3 && pz >= 50 ? 10 + (pz === 100 ? 20 : 0) : 0;
     if (bonus) punkte(bonus);
     if (gesamt >= 3) challenge('runde', { modus: runde.modus, pz, deen: runde.karten.every(k => k.richtung === 'de-en') });
     speichern(); miniFigur(false);
