@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vokabeltrainer Englisch – Deutsch</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #fff; --text: #1d2433; --muted: #6b7385;
+    --accent: #3157d5; --accent-soft: #e6ecfc; --ok: #1f9d55; --ok-soft: #e3f6eb;
+    --bad: #d64545; --bad-soft: #fbe7e7; --border: #dde2ec; --radius: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141821; --card: #1d2230; --text: #e8ebf2; --muted: #9aa2b5;
+      --accent: #7b9bff; --accent-soft: #263257; --ok: #4cc884; --ok-soft: #1d3a2b;
+      --bad: #ff7b7b; --bad-soft: #452326; --border: #2e3546;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 5; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
+  h1 { font-size: 1.15rem; margin: 0; }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  nav button { background: none; border: none; padding: 8px 12px; border-radius: 8px; font: inherit; color: var(--muted); cursor: pointer; }
+  nav button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  main { padding: 24px 0 60px; }
+  section { display: none; }
+  section.active { display: block; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  h2 { font-size: 1.1rem; margin: 0 0 12px; }
+  label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 4px; }
+  input[type=text], input[type=search], select, textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+    font: inherit; background: var(--bg); color: var(--text);
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 600px) { .row, .row3 { grid-template-columns: 1fr; } }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; cursor: pointer; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.small { padding: 4px 10px; font-size: .85rem; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-size: .8rem; color: var(--muted); font-weight: 600; }
+  td.act { white-space: nowrap; text-align: right; }
+  .tag { display: inline-block; font-size: .75rem; padding: 1px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
+  .box { display: inline-block; min-width: 22px; text-align: center; font-size: .75rem; padding: 1px 6px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); }
+
+  /* Lernen */
+  .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .mode { text-align: left; padding: 14px; border-radius: 10px; border: 2px solid var(--border); background: var(--card); color: var(--text); font: inherit; cursor: pointer; }
+  .mode strong { display: block; }
+  .mode span { font-size: .85rem; color: var(--muted); }
+  .mode.active { border-color: var(--accent); background: var(--accent-soft); }
+  .progress { height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; margin-bottom: 16px; }
+  .progress div { height: 100%; background: var(--accent); transition: width .3s; }
+  .quiz-top { display: flex; justify-content: space-between; font-size: .85rem; color: var(--muted); margin-bottom: 8px; }
+  .prompt { font-size: 2rem; font-weight: 700; text-align: center; margin: 18px 0 6px; word-break: break-word; }
+  .hint { text-align: center; color: var(--muted); margin-bottom: 18px; min-height: 1.5em; }
+  .flash { perspective: 1000px; height: 220px; cursor: pointer; margin-bottom: 16px; }
+  .flash-inner { position: relative; width: 100%; height: 100%; transition: transform .45s; transform-style: preserve-3d; }
+  .flash.flipped .flash-inner { transform: rotateY(180deg); }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: var(--radius); border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; background: var(--bg); }
+  .face.back { transform: rotateY(180deg); background: var(--accent-soft); }
+  .face .word { font-size: 1.9rem; font-weight: 700; word-break: break-word; }
+  .face .lang { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 8px; }
+  .face .ex { margin-top: 10px; font-style: italic; color: var(--muted); }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 600px) { .choices { grid-template-columns: 1fr; } }
+  .choice { padding: 14px; border-radius: 10px; border: 2px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-size: 1.05rem; cursor: pointer; text-align: left; }
+  .choice:hover:not(:disabled) { border-color: var(--accent); }
+  .choice.correct { border-color: var(--ok); background: var(--ok-soft); }
+  .choice.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .feedback { margin-top: 14px; padding: 12px 14px; border-radius: 8px; display: none; }
+  .feedback.ok { display: block; background: var(--ok-soft); color: var(--ok); }
+  .feedback.bad { display: block; background: var(--bad-soft); color: var(--bad); }
+  .type-in { font-size: 1.2rem; text-align: center; }
+  .match { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .match .col { display: flex; flex-direction: column; gap: 8px; }
+  .tile { padding: 12px; border-radius: 10px; border: 2px solid var(--border); background: var(--card); color: var(--text); font: inherit; cursor: pointer; text-align: center; }
+  .tile.sel { border-color: var(--accent); background: var(--accent-soft); }
+  .tile.done { border-color: var(--ok); background: var(--ok-soft); opacity: .55; cursor: default; }
+  .tile.shake { animation: shake .35s; border-color: var(--bad); }
+  @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  .letters { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 12px 0; }
+  .letter { min-width: 40px; height: 44px; border-radius: 8px; border: 2px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-size: 1.15rem; font-weight: 600; cursor: pointer; }
+  .letter:disabled { opacity: .25; cursor: default; }
+  .built { min-height: 52px; font-size: 1.6rem; font-weight: 700; text-align: center; letter-spacing: .08em; border-bottom: 2px dashed var(--border); padding: 6px; margin-bottom: 8px; }
+  .result { text-align: center; }
+  .result .big { font-size: 3rem; font-weight: 800; color: var(--accent); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .stat { background: var(--bg); border-radius: 10px; padding: 12px; text-align: center; }
+  .stat b { display: block; font-size: 1.5rem; }
+  .bars { display: flex; gap: 8px; align-items: flex-end; height: 120px; margin-top: 10px; }
+  .bars .bar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font-size: .8rem; color: var(--muted); }
+  .bars .bar div { width: 100%; background: var(--accent); border-radius: 6px 6px 0 0; min-height: 2px; }
+  .speak { background: none; border: none; cursor: pointer; font-size: 1.2rem; color: var(--muted); }
+  kbd { font-size: .75rem; border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; background: var(--bg); }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>📚 Vokabeltrainer EN ⇄ DE</h1>
+    <nav>
+      <button data-tab="lernen" class="active">Lernen</button>
+      <button data-tab="vokabeln">Vokabeln</button>
+      <button data-tab="statistik">Statistik</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- LERNEN -->
+  <section id="lernen" class="active">
+    <div id="setup">
+      <div class="card">
+        <h2>Lernart wählen</h2>
+        <div class="modes" id="modes">
+          <button class="mode active" data-mode="karten"><strong>🃏 Karteikarten</strong><span>Umdrehen und selbst bewerten</span></button>
+          <button class="mode" data-mode="auswahl"><strong>✅ Multiple Choice</strong><span>Aus 4 Antworten wählen</span></button>
+          <button class="mode" data-mode="tippen"><strong>⌨️ Eintippen</strong><span>Übersetzung schreiben</span></button>
+          <button class="mode" data-mode="zuordnen"><strong>🔗 Zuordnen</strong><span>Paare verbinden</span></button>
+          <button class="mode" data-mode="buchstaben"><strong>🔤 Buchstabensalat</strong><span>Wort aus Buchstaben bauen</span></button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Einstellungen</h2>
+        <div class="row3">
+          <div>
+            <label for="richtung">Richtung</label>
+            <select id="richtung">
+              <option value="en-de">Englisch → Deutsch</option>
+              <option value="de-en">Deutsch → Englisch</option>
+              <option value="mix">Gemischt</option>
+            </select>
+          </div>
+          <div>
+            <label for="auswahlThema">Thema</label>
+            <select id="auswahlThema"></select>
+          </div>
+          <div>
+            <label for="auswahlMenge">Welche Vokabeln</label>
+            <select id="auswahlMenge">
+              <option value="faellig">Fällige zuerst (Lernkartei)</option>
+              <option value="schwer">Nur schwierige (Fach 1–2)</option>
+              <option value="alle">Alle zufällig</option>
+            </select>
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <div>
+            <label for="anzahl">Anzahl pro Runde</label>
+            <select id="anzahl">
+              <option>5</option><option selected>10</option><option>20</option><option value="999">alle</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end"><span class="muted" id="setupInfo"></span></div>
+        </div>
+        <div class="actions"><button class="btn primary" id="startBtn">▶ Runde starten</button></div>
+      </div>
+    </div>
+    <div id="quiz" class="card" hidden></div>
+  </section>
+
+  <!-- VOKABELN -->
+  <section id="vokabeln">
+    <div class="card">
+      <h2 id="formTitel">Neue Vokabel</h2>
+      <form id="vokForm" autocomplete="off">
+        <input type="hidden" id="editId">
+        <div class="row">
+          <div><label for="fEn">Englisch *</label><input type="text" id="fEn" required></div>
+          <div><label for="fDe">Deutsch * <span class="muted">(mehrere mit ; trennen)</span></label><input type="text" id="fDe" required></div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <div><label for="fThema">Thema</label><input type="text" id="fThema" list="themenListe" placeholder="z. B. Alltag"><datalist id="themenListe"></datalist></div>
+          <div><label for="fBsp">Beispielsatz (optional)</label><input type="text" id="fBsp"></div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" type="submit" id="speichernBtn">＋ Hinzufügen</button>
+          <button class="btn" type="button" id="abbrechenBtn" hidden>Abbrechen</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Mehrere auf einmal einfügen</h2>
+      <p class="muted" style="margin-top:0">Eine Vokabel pro Zeile: <code>englisch ; deutsch ; thema</code> (Thema optional). Auch Tabulator oder <code>=</code> als Trenner geht.</p>
+      <textarea id="massen" rows="4" placeholder="apple ; Apfel ; Essen&#10;to run = laufen"></textarea>
+      <div class="actions">
+        <button class="btn" id="massenBtn">Einfügen</button>
+        <button class="btn" id="exportBtn">⬇ Exportieren (JSON)</button>
+        <label class="btn" style="margin:0">⬆ Importieren<input type="file" id="importFile" accept=".json,.csv,.txt" hidden></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+        <h2 style="margin:0;flex:1">Meine Vokabeln <span class="muted" id="anzahlInfo"></span></h2>
+        <input type="search" id="suche" placeholder="Suchen…" style="max-width:220px">
+        <select id="filterThema" style="max-width:180px"></select>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Englisch</th><th>Deutsch</th><th>Thema</th><th title="Lernkartei-Fach">Fach</th><th></th></tr></thead>
+          <tbody id="liste"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATISTIK -->
+  <section id="statistik">
+    <div class="card">
+      <h2>Überblick</h2>
+      <div class="stats" id="statsGrid"></div>
+    </div>
+    <div class="card">
+      <h2>Lernkartei</h2>
+      <p class="muted" style="margin-top:0">Richtig beantwortete Vokabeln wandern ein Fach weiter und kommen später wieder dran. Falsche fallen zurück in Fach 1.</p>
+      <div class="bars" id="faecher"></div>
+    </div>
+    <div class="card">
+      <h2>Schwierigste Vokabeln</h2>
+      <table><thead><tr><th>Englisch</th><th>Deutsch</th><th>Richtig</th><th>Falsch</th></tr></thead><tbody id="schwerListe"></tbody></table>
+      <div class="actions"><button class="btn" id="resetStats">Lernstand zurücksetzen</button></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const KEY = 'vokabeltrainer.v1';
+  // Wiederholungsabstände pro Fach in Tagen (Fach 1–5)
+  const ABSTAND = [0, 0, 1, 3, 7, 14];
+  const TAG = 86400000;
+
+  const START = [
+    ['house','Haus','Alltag','We live in a small house.'],['dog','Hund','Tiere','The dog is barking.'],
+    ['cat','Katze','Tiere',''],['to eat','essen','Essen','I eat an apple every day.'],
+    ['apple','Apfel','Essen',''],['bread','Brot','Essen',''],['water','Wasser','Essen',''],
+    ['to go','gehen','Alltag',''],['friend','Freund; Freundin','Alltag','She is my best friend.'],
+    ['school','Schule','Schule',''],['teacher','Lehrer; Lehrerin','Schule',''],
+    ['to learn','lernen','Schule','I learn English.'],['book','Buch','Schule',''],
+    ['beautiful','schön','Adjektive',''],['fast','schnell','Adjektive',''],
+    ['to buy','kaufen','Alltag',''],['weather','Wetter','Alltag','The weather is nice today.'],
+    ['to understand','verstehen','Alltag',''],['always','immer','Adjektive',''],['bird','Vogel','Tiere','']
+  ];
+
+  // ---------- Daten ----------
+  let daten = laden();
+  function laden() {
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY));
+      if (d && Array.isArray(d.vokabeln)) return d;
+    } catch (e) {}
+    return { vokabeln: START.map(([en, de, thema, bsp]) => neu(en, de, thema, bsp)), runden: 0 };
+  }
+  function speichern() { localStorage.setItem(KEY, JSON.stringify(daten)); }
+  function neu(en, de, thema, bsp) {
+    return { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), en: en.trim(), de: de.trim(),
+      thema: (thema || '').trim() || 'Allgemein', bsp: (bsp || '').trim(), fach: 1, faellig: 0, richtig: 0, falsch: 0 };
+  }
+  const deListe = v => v.de.split(';').map(s => s.trim()).filter(Boolean);
+  const themen = () => [...new Set(daten.vokabeln.map(v => v.thema))].sort((a, b) => a.localeCompare(b, 'de'));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const mischen = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  // Antwortvergleich: Groß/klein, Satzzeichen, "to " und Artikel egal; kleine Tippfehler werden toleriert
+  function norm(s) {
+    return s.toLowerCase().trim().replace(/[.,!?;:"'()]/g, '').replace(/\s+/g, ' ')
+      .replace(/^(to|the|a|an|der|die|das|ein|eine) /, '');
+  }
+  function abstand(a, b) {
+    const m = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+    for (let j = 1; j <= b.length; j++) m[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+      m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return m[a.length][b.length];
+  }
+  function pruefe(eingabe, loesungen) {
+    const e = norm(eingabe);
+    if (!e) return 'falsch';
+    for (const l of loesungen) if (norm(l) === e) return 'richtig';
+    for (const l of loesungen) { const n = norm(l); if (n.length > 4 && abstand(n, e) <= 1) return 'fast'; }
+    return 'falsch';
+  }
+
+  function sprechen(text, lang) {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = lang; speechSynthesis.speak(u);
+  }
+
+  // ---------- Navigation ----------
+  document.querySelectorAll('nav button').forEach(b => b.onclick = () => zeigeTab(b.dataset.tab));
+  function zeigeTab(t) {
+    document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+    document.querySelectorAll('main section').forEach(s => s.classList.toggle('active', s.id === t));
+    if (t === 'vokabeln') renderListe();
+    if (t === 'statistik') renderStatistik();
+    if (t === 'lernen') renderSetup();
+  }
+
+  // ---------- Vokabeln verwalten ----------
+  const $ = id => document.getElementById(id);
+  function renderThemen() {
+    const t = themen();
+    $('themenListe').innerHTML = t.map(x => `<option value="${esc(x)}">`).join('');
+    const opt = '<option value="">Alle Themen</option>' + t.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+    for (const id of ['filterThema', 'auswahlThema']) { const s = $(id), alt = s.value; s.innerHTML = opt; if (t.includes(alt)) s.value = alt; }
+  }
+  function renderListe() {
+    renderThemen();
+    const q = $('suche').value.toLowerCase(), th = $('filterThema').value;
+    const l = daten.vokabeln.filter(v => (!th || v.thema === th) && (!q || (v.en + ' ' + v.de).toLowerCase().includes(q)))
+      .sort((a, b) => a.en.localeCompare(b.en, 'en'));
+    $('anzahlInfo').textContent = `(${l.length} von ${daten.vokabeln.length})`;
+    $('liste').innerHTML = l.map(v => `<tr>
+      <td><strong>${esc(v.en)}</strong>${v.bsp ? `<div class="muted">${esc(v.bsp)}</div>` : ''}</td>
+      <td>${esc(v.de)}</td><td><span class="tag">${esc(v.thema)}</span></td><td><span class="box">${v.fach}</span></td>
+      <td class="act"><button class="btn small" data-edit="${v.id}" title="Bearbeiten">✏️</button>
+      <button class="btn small" data-del="${v.id}" title="Löschen">🗑</button></td></tr>`).join('')
+      || '<tr><td colspan="5" class="muted">Keine Vokabeln gefunden.</td></tr>';
+  }
+  $('suche').oninput = renderListe;
+  $('filterThema').onchange = renderListe;
+  $('liste').onclick = e => {
+    const ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-del]');
+    if (ed) {
+      const v = daten.vokabeln.find(x => x.id === ed.dataset.edit);
+      $('editId').value = v.id; $('fEn').value = v.en; $('fDe').value = v.de; $('fThema').value = v.thema; $('fBsp').value = v.bsp;
+      $('formTitel').textContent = 'Vokabel bearbeiten'; $('speichernBtn').textContent = '💾 Speichern'; $('abbrechenBtn').hidden = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' }); $('fEn').focus();
+    }
+    if (del) {
+      const v = daten.vokabeln.find(x => x.id === del.dataset.del);
+      if (confirm(`„${v.en}“ wirklich löschen?`)) { daten.vokabeln = daten.vokabeln.filter(x => x !== v); speichern(); renderListe(); }
+    }
+  };
+  function formLeeren() {
+    $('vokForm').reset(); $('editId').value = '';
+    $('formTitel').textContent = 'Neue Vokabel'; $('speichernBtn').textContent = '＋ Hinzufügen'; $('abbrechenBtn').hidden = true;
+  }
+  $('abbrechenBtn').onclick = formLeeren;
+  $('vokForm').onsubmit = e => {
+    e.preventDefault();
+    const en = $('fEn').value.trim(), de = $('fDe').value.trim();
+    if (!en || !de) return;
+    const id = $('editId').value;
+    if (id) {
+      Object.assign(daten.vokabeln.find(x => x.id === id), { en, de, thema: $('fThema').value.trim() || 'Allgemein', bsp: $('fBsp').value.trim() });
+    } else {
+      if (daten.vokabeln.some(v => norm(v.en) === norm(en)) && !confirm(`„${en}“ gibt es schon. Trotzdem hinzufügen?`)) return;
+      daten.vokabeln.push(neu(en, de, $('fThema').value, $('fBsp').value));
+    }
+    const thema = $('fThema').value;
+    speichern(); formLeeren(); $('fThema').value = thema; renderListe(); $('fEn').focus();
+  };
+  function zeilenEinlesen(text) {
+    let n = 0;
+    for (const z of text.split(/\r?\n/)) {
+      const teile = z.split(/\t|\s*;\s*|\s*=\s*|\s*,\s*(?=[^,]*$)/);
+      // Bevorzugt ; oder Tab als Trenner – dann bleiben weitere Felder erhalten
+      const p = z.includes('\t') ? z.split('\t') : z.includes(';') ? z.split(';') : z.includes('=') ? z.split('=') : teile;
+      if (p.length < 2 || !p[0].trim() || !p[1].trim()) continue;
+      daten.vokabeln.push(neu(p[0], p[1], p[2], p[3])); n++;
+    }
+    return n;
+  }
+  $('massenBtn').onclick = () => {
+    const n = zeilenEinlesen($('massen').value);
+    speichern(); $('massen').value = ''; renderListe();
+    alert(n ? `${n} Vokabel(n) hinzugefügt.` : 'Keine gültigen Zeilen gefunden.');
+  };
+  $('exportBtn').onclick = () => {
+    const blob = new Blob([JSON.stringify(daten, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `vokabeln-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(a.href);
+  };
+  $('importFile').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    const text = await f.text(); let n = 0;
+    try {
+      const d = JSON.parse(text);
+      const liste = Array.isArray(d) ? d : d.vokabeln;
+      const ersetzen = confirm('Vorhandene Vokabeln ERSETZEN?\nOK = ersetzen, Abbrechen = ergänzen');
+      if (ersetzen) daten.vokabeln = [];
+      for (const v of liste) if (v.en && v.de) { daten.vokabeln.push(Object.assign(neu(v.en, v.de, v.thema, v.bsp), ersetzen ? { fach: v.fach || 1, faellig: v.faellig || 0, richtig: v.richtig || 0, falsch: v.falsch || 0 } : {})); n++; }
+    } catch (err) { n = zeilenEinlesen(text); }
+    speichern(); renderListe(); e.target.value = '';
+    alert(`${n} Vokabel(n) importiert.`);
+  };
+
+  // ---------- Lernen: Setup ----------
+  let modus = 'karten';
+  $('modes').onclick = e => {
+    const b = e.target.closest('.mode'); if (!b) return;
+    modus = b.dataset.mode;
+    document.querySelectorAll('.mode').forEach(m => m.classList.toggle('active', m === b));
+  };
+  function pool() {
+    const th = $('auswahlThema').value, menge = $('auswahlMenge').value, jetzt = Date.now();
+    let l = daten.vokabeln.filter(v => !th || v.thema === th);
+    if (menge === 'schwer') l = l.filter(v => v.fach <= 2);
+    if (menge === 'faellig') {
+      const f = mischen(l.filter(v => v.faellig <= jetzt)).sort((a, b) => a.fach - b.fach);
+      const rest = mischen(l.filter(v => v.faellig > jetzt)).sort((a, b) => a.faellig - b.faellig);
+      return f.concat(rest);
+    }
+    return mischen(l);
+  }
+  function renderSetup() {
+    renderThemen();
+    const jetzt = Date.now();
+    const f = daten.vokabeln.filter(v => v.faellig <= jetzt).length;
+    $('setupInfo').textContent = `${daten.vokabeln.length} Vokabeln, davon ${f} heute fällig.`;
+  }
+  ['auswahlThema', 'auswahlMenge'].forEach(id => $(id).onchange = renderSetup);
+
+  // ---------- Lernen: Runde ----------
+  let runde = null;
+  $('startBtn').onclick = () => {
+    const min = modus === 'zuordnen' ? 3 : modus === 'auswahl' ? 2 : 1;
+    let l = pool().slice(0, +$('anzahl').value);
+    if (modus === 'zuordnen') l = l.slice(0, Math.min(l.length, 6 * Math.ceil(l.length / 6)));
+    if (l.length < min) { alert('Zu wenige Vokabeln für diese Auswahl. Füge welche hinzu oder ändere Thema/Filter.'); return; }
+    if (modus === 'auswahl' && daten.vokabeln.length < 4) { alert('Für Multiple Choice brauchst du mindestens 4 Vokabeln.'); return; }
+    const r = $('richtung').value;
+    runde = { modus, karten: l.map(v => ({ v, richtung: r === 'mix' ? (Math.random() < .5 ? 'en-de' : 'de-en') : r })),
+      i: 0, richtig: 0, falsch: [], fertig: new Set() };
+    $('setup').hidden = true; $('quiz').hidden = false;
+    modus === 'zuordnen' ? zuordnenStart() : frage();
+  };
+  function bewerten(v, ok) {
+    if (ok) { v.richtig++; v.fach = Math.min(5, v.fach + 1); }
+    else { v.falsch++; v.fach = 1; }
+    v.faellig = Date.now() + ABSTAND[v.fach] * TAG;
+    speichern();
+  }
+  function frageUndAntwort(k) {
+    return k.richtung === 'en-de'
+      ? { frage: k.v.en, antworten: deListe(k.v), qLang: 'en-GB', aLang: 'de-DE', qName: 'Englisch', aName: 'Deutsch' }
+      : { frage: deListe(k.v).join(' / '), antworten: [k.v.en], qLang: 'de-DE', aLang: 'en-GB', qName: 'Deutsch', aName: 'Englisch' };
+  }
+  function kopf() {
+    const n = runde.karten.length;
+    return `<div class="quiz-top"><span>${runde.i + 1} / ${n}</span><span>✔ ${runde.richtig} · ✘ ${runde.falsch.length}</span>
+      <button class="btn small" id="abbruch">✕ Beenden</button></div>
+      <div class="progress"><div style="width:${runde.i / n * 100}%"></div></div>`;
+  }
+  function weiter() { runde.i++; runde.i >= runde.karten.length ? ergebnis() : frage(); }
+  function antwortGegeben(ok) { const k = runde.karten[runde.i]; bewerten(k.v, ok); ok ? runde.richtig++ : runde.falsch.push(k.v); }
+
+  function frage() {
+    const k = runde.karten[runde.i], q = frageUndAntwort(k), Q = $('quiz');
+    const speakQ = `<button class="speak" data-say="${esc(q.frage)}" data-lang="${q.qLang}" title="Vorlesen">🔊</button>`;
+    if (runde.modus === 'karten') {
+      Q.innerHTML = kopf() + `
+        <div class="flash" id="flash"><div class="flash-inner">
+          <div class="face"><div class="lang">${q.qName}</div><div class="word">${esc(q.frage)}</div></div>
+          <div class="face back"><div class="lang">${q.aName}</div><div class="word">${esc(q.antworten.join(' / '))}</div>
+            ${k.v.bsp ? `<div class="ex">${esc(k.v.bsp)}</div>` : ''}</div>
+        </div></div>
+        <p class="hint" id="kHint">Klicke auf die Karte oder drücke <kbd>Leertaste</kbd> zum Umdrehen ${speakQ}</p>
+        <div class="actions" style="justify-content:center" id="kBtns" hidden>
+          <button class="btn" id="nein">✘ Wusste ich nicht <kbd>1</kbd></button>
+          <button class="btn primary" id="ja">✔ Wusste ich <kbd>2</kbd></button></div>`;
+      const flip = () => { $('flash').classList.add('flipped'); $('kBtns').hidden = false; sprechen(q.antworten[0], q.aLang); };
+      $('flash').onclick = flip;
+      $('ja').onclick = () => { antwortGegeben(true); weiter(); };
+      $('nein').onclick = () => { antwortGegeben(false); weiter(); };
+      runde.taste = e => {
+        if (e.key === ' ') { e.preventDefault(); flip(); }
+        if (!$('kBtns').hidden && e.key === '1') $('nein').click();
+        if (!$('kBtns').hidden && e.key === '2') $('ja').click();
+      };
+    }
+    if (runde.modus === 'auswahl') {
+      const andere = mischen(daten.vokabeln.filter(v => v !== k.v && norm(v.en) !== norm(k.v.en))).slice(0, 3);
+      const opts = mischen([k.v, ...andere]);
+      const text = v => k.richtung === 'en-de' ? deListe(v).join(' / ') : v.en;
+      Q.innerHTML = kopf() + `<div class="prompt">${esc(q.frage)} ${speakQ}</div><p class="hint">Was heißt das auf ${q.aName}?</p>
+        <div class="choices">${opts.map((v, i) => `<button class="choice" data-i="${i}"><kbd>${i + 1}</kbd> ${esc(text(v))}</button>`).join('')}</div>
+        <div class="feedback" id="fb"></div><div class="actions" style="justify-content:center" id="wBox" hidden><button class="btn primary" id="weiterBtn">Weiter ↵</button></div>`;
+      const btns = [...Q.querySelectorAll('.choice')];
+      const waehle = i => {
+        if (btns[0].disabled) return;
+        const ok = opts[i] === k.v;
+        btns.forEach((b, j) => { b.disabled = true; if (opts[j] === k.v) b.classList.add('correct'); });
+        if (!ok) btns[i].classList.add('wrong');
+        antwortGegeben(ok); zeigeFeedback(ok, q);
+      };
+      btns.forEach((b, i) => b.onclick = () => waehle(i));
+      runde.taste = e => { if (e.key >= '1' && e.key <= '4') waehle(+e.key - 1); if (e.key === 'Enter' && !$('wBox').hidden) weiter(); };
+    }
+    if (runde.modus === 'tippen') {
+      Q.innerHTML = kopf() + `<div class="prompt">${esc(q.frage)} ${speakQ}</div><p class="hint">Schreib die Übersetzung auf ${q.aName}.</p>
+        <form id="tForm"><input type="text" class="type-in" id="tIn" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div class="actions" style="justify-content:center"><button class="btn" type="button" id="tippBtn">💡 Tipp</button>
+        <button class="btn primary" type="submit">Prüfen ↵</button></div></form>
+        <div class="feedback" id="fb"></div><div class="actions" style="justify-content:center" id="wBox" hidden><button class="btn primary" id="weiterBtn">Weiter ↵</button></div>`;
+      let tipps = 0;
+      $('tIn').focus();
+      $('tippBtn').onclick = () => { tipps++; const a = q.antworten[0]; $('tIn').value = a.slice(0, tipps); $('tIn').focus(); };
+      $('tForm').onsubmit = e => {
+        e.preventDefault();
+        if ($('tIn').disabled) return;
+        const r = pruefe($('tIn').value, q.antworten);
+        $('tIn').disabled = true; Q.querySelector('#tForm .actions').hidden = true;
+        antwortGegeben(r !== 'falsch');
+        zeigeFeedback(r !== 'falsch', q, r === 'fast' ? 'Fast richtig – achte auf die Schreibweise!' : '');
+      };
+      runde.taste = e => { if (e.key === 'Enter' && !$('wBox').hidden) { e.preventDefault(); weiter(); } };
+    }
+    if (runde.modus === 'buchstaben') {
+      const ziel = q.antworten[0];
+      const buchst = mischen([...ziel.replace(/ /g, '␣')]);
+      let gebaut = [];
+      Q.innerHTML = kopf() + `<div class="prompt">${esc(q.frage)} ${speakQ}</div><p class="hint">Setze das Wort auf ${q.aName} zusammen (␣ = Leerzeichen).</p>
+        <div class="built" id="built">&nbsp;</div>
+        <div class="letters" id="letters">${buchst.map((c, i) => `<button class="letter" data-i="${i}">${esc(c)}</button>`).join('')}</div>
+        <div class="actions" style="justify-content:center" id="bBtns"><button class="btn" id="zurueck">⌫ Zurück</button><button class="btn" id="aufgeben">Lösung zeigen</button></div>
+        <div class="feedback" id="fb"></div><div class="actions" style="justify-content:center" id="wBox" hidden><button class="btn primary" id="weiterBtn">Weiter ↵</button></div>`;
+      const btns = [...Q.querySelectorAll('.letter')];
+      const zeichne = () => { $('built').textContent = gebaut.map(i => buchst[i]).join('').replace(/␣/g, ' ') || ' '; };
+      const fertig = ok => { btns.forEach(b => b.disabled = true); $('bBtns').hidden = true; antwortGegeben(ok); zeigeFeedback(ok, q); };
+      btns.forEach((b, i) => b.onclick = () => {
+        b.disabled = true; gebaut.push(i); zeichne();
+        if (gebaut.length === buchst.length) fertig(gebaut.map(j => buchst[j]).join('').replace(/␣/g, ' ') === ziel);
+      });
+      $('zurueck').onclick = () => { const i = gebaut.pop(); if (i !== undefined) btns[i].disabled = false; zeichne(); };
+      $('aufgeben').onclick = () => fertig(false);
+      runde.taste = e => {
+        if (e.key === 'Enter' && !$('wBox').hidden) return weiter();
+        if (e.key === 'Backspace') return $('zurueck').click();
+        const z = e.key === ' ' ? '␣' : e.key;
+        const b = btns.find((b, i) => !b.disabled && buchst[i].toLowerCase() === z.toLowerCase());
+        if (b && z.length === 1) { e.preventDefault(); b.click(); }
+      };
+    }
+    Q.querySelector('#abbruch').onclick = ergebnis;
+  }
+
+  function zeigeFeedback(ok, q, extra) {
+    const fb = $('fb');
+    fb.className = 'feedback ' + (ok ? 'ok' : 'bad');
+    fb.innerHTML = (ok ? '✔ Richtig! ' : '✘ Leider falsch. ') + `Lösung: <strong>${esc(q.antworten.join(' / '))}</strong>`
+      + ` <button class="speak" data-say="${esc(q.antworten[0])}" data-lang="${q.aLang}">🔊</button>` + (extra ? `<br>${esc(extra)}` : '');
+    $('wBox').hidden = false; $('weiterBtn').onclick = weiter; $('weiterBtn').focus();
+  }
+
+  // Zuordnen: Gruppen à 6 Paare
+  function zuordnenStart() {
+    runde.gruppe = 0;
+    zuordnenGruppe();
+  }
+  function zuordnenGruppe() {
+    const g = runde.karten.slice(runde.gruppe * 6, runde.gruppe * 6 + 6);
+    if (!g.length) return ergebnis();
+    const links = mischen(g), rechts = mischen(g);
+    const fehler = new Set();
+    let sel = null, erledigt = 0;
+    const n = runde.karten.length;
+    $('quiz').innerHTML = `<div class="quiz-top"><span>Gruppe ${runde.gruppe + 1} / ${Math.ceil(n / 6)}</span>
+      <span>✔ ${runde.richtig} · ✘ ${runde.falsch.length}</span><button class="btn small" id="abbruch">✕ Beenden</button></div>
+      <div class="progress"><div style="width:${runde.gruppe * 6 / n * 100}%"></div></div>
+      <p class="hint">Klicke ein englisches Wort und dann die passende deutsche Übersetzung.</p>
+      <div class="match"><div class="col">${links.map((k, i) => `<button class="tile" data-s="l" data-i="${i}">${esc(k.v.en)}</button>`).join('')}</div>
+      <div class="col">${rechts.map((k, i) => `<button class="tile" data-s="r" data-i="${i}">${esc(deListe(k.v).join(' / '))}</button>`).join('')}</div></div>`;
+    $('abbruch').onclick = ergebnis;
+    $('quiz').querySelector('.match').onclick = e => {
+      const t = e.target.closest('.tile'); if (!t || t.classList.contains('done')) return;
+      if (!sel || sel.dataset.s === t.dataset.s) {
+        if (sel) sel.classList.remove('sel');
+        sel = t; t.classList.add('sel');
+        if (t.dataset.s === 'l') sprechen(links[t.dataset.i].v.en, 'en-GB');
+        return;
+      }
+      const l = sel.dataset.s === 'l' ? sel : t, r = sel.dataset.s === 'l' ? t : sel;
+      const kl = links[l.dataset.i], kr = rechts[r.dataset.i];
+      sel.classList.remove('sel'); sel = null;
+      if (kl === kr) {
+        l.classList.add('done'); r.classList.add('done'); erledigt++;
+        const ok = !fehler.has(kl);
+        bewerten(kl.v, ok); ok ? runde.richtig++ : runde.falsch.push(kl.v);
+        if (erledigt === g.length) setTimeout(() => { runde.gruppe++; zuordnenGruppe(); }, 500);
+      } else {
+        fehler.add(kl); fehler.add(kr);
+        [l, r].forEach(x => { x.classList.add('shake'); setTimeout(() => x.classList.remove('shake'), 400); });
+      }
+    };
+    runde.taste = null;
+  }
+
+  function ergebnis() {
+    const gesamt = runde.richtig + runde.falsch.length;
+    const pz = gesamt ? Math.round(runde.richtig / gesamt * 100) : 0;
+    daten.runden = (daten.runden || 0) + 1; speichern();
+    const lob = pz === 100 ? 'Perfekt! 🎉' : pz >= 80 ? 'Sehr gut! 💪' : pz >= 50 ? 'Gut gemacht – weiter üben!' : 'Dranbleiben, das wird! 🙂';
+    const falsch = [...new Set(runde.falsch)];
+    $('quiz').innerHTML = `<div class="result"><div class="big">${pz} %</div><p><strong>${lob}</strong><br>
+      <span class="muted">${runde.richtig} von ${gesamt} richtig</span></p></div>
+      ${falsch.length ? `<h2>Diese solltest du wiederholen</h2><table>${falsch.map(v => `<tr><td><strong>${esc(v.en)}</strong></td><td>${esc(v.de)}</td></tr>`).join('')}</table>` : ''}
+      <div class="actions" style="justify-content:center">
+        ${falsch.length ? '<button class="btn primary" id="nochmalFalsch">↻ Falsche nochmal</button>' : ''}
+        <button class="btn${falsch.length ? '' : ' primary'}" id="neueRunde">Neue Runde</button></div>`;
+    runde.taste = null;
+    if (falsch.length) $('nochmalFalsch').onclick = () => {
+      const r = $('richtung').value, m = runde.modus === 'zuordnen' && falsch.length < 3 ? 'karten' : runde.modus;
+      runde = { modus: m, karten: mischen(falsch).map(v => ({ v, richtung: r === 'mix' ? (Math.random() < .5 ? 'en-de' : 'de-en') : r })), i: 0, richtig: 0, falsch: [] };
+      m === 'zuordnen' ? zuordnenStart() : frage();
+    };
+    $('neueRunde').onclick = () => { runde = null; $('quiz').hidden = true; $('setup').hidden = false; renderSetup(); };
+  }
+
+  document.addEventListener('keydown', e => {
+    if (!runde || !runde.taste || $('quiz').hidden) return;
+    if (e.target.tagName === 'INPUT' && e.key !== 'Enter') return;
+    runde.taste(e);
+  });
+  document.addEventListener('click', e => {
+    const s = e.target.closest('[data-say]');
+    if (s) { e.stopPropagation(); sprechen(s.dataset.say, s.dataset.lang); }
+  }, true);
+
+  // ---------- Statistik ----------
+  function renderStatistik() {
+    const v = daten.vokabeln, jetzt = Date.now();
+    const r = v.reduce((s, x) => s + x.richtig, 0), f = v.reduce((s, x) => s + x.falsch, 0);
+    const stat = [['Vokabeln', v.length], ['Heute fällig', v.filter(x => x.faellig <= jetzt).length],
+      ['Gelernt (Fach 5)', v.filter(x => x.fach === 5).length], ['Trefferquote', r + f ? Math.round(r / (r + f) * 100) + ' %' : '–'],
+      ['Runden', daten.runden || 0]];
+    $('statsGrid').innerHTML = stat.map(([k, w]) => `<div class="stat"><b>${w}</b><span class="muted">${k}</span></div>`).join('');
+    const max = Math.max(1, ...[1, 2, 3, 4, 5].map(i => v.filter(x => x.fach === i).length));
+    $('faecher').innerHTML = [1, 2, 3, 4, 5].map(i => { const n = v.filter(x => x.fach === i).length;
+      return `<div class="bar"><span>${n}</span><div style="height:${n / max * 85}%"></div><span>Fach ${i}</span></div>`; }).join('');
+    const schwer = v.filter(x => x.falsch > 0).sort((a, b) => (b.falsch - b.richtig) - (a.falsch - a.richtig)).slice(0, 10);
+    $('schwerListe').innerHTML = schwer.map(x => `<tr><td>${esc(x.en)}</td><td>${esc(x.de)}</td><td>${x.richtig}</td><td>${x.falsch}</td></tr>`).join('')
+      || '<tr><td colspan="4" class="muted">Noch keine Fehler – super!</td></tr>';
+  }
+  $('resetStats').onclick = () => {
+    if (!confirm('Lernstand (Fächer und Zähler) aller Vokabeln zurücksetzen? Die Vokabeln selbst bleiben erhalten.')) return;
+    daten.vokabeln.forEach(x => Object.assign(x, { fach: 1, faellig: 0, richtig: 0, falsch: 0 })); daten.runden = 0;
+    speichern(); renderStatistik();
+  };
+
+  renderSetup();
+})();
+</script>
+</body>
+</html>
