@@ -414,7 +414,7 @@
 <script>
 (() => {
   'use strict';
-  const VERSION = '1.9';
+  const VERSION = '1.10';
   const KEY = 'vokabeltrainer.v1';
   // Wiederholungsabstände pro Fach in Tagen (Fach 1–5)
   const ABSTAND = [0, 0, 1, 3, 7, 14];
@@ -1176,7 +1176,12 @@
       <div class="xpbar"><div style="width:${anteil}%"></div></div>
       <div class="muted">⭐ ${f.xp} Punkte – noch ${info.bis - f.xp} bis: ${esc(info.neu)}</div>
       <div class="tricks">${info.s < 3 ? '<span class="muted">🥚 Wenn ich geschlüpft bin, lerne ich Kunststücke!</span>' : TRICKS.map(t => t.ab <= info.s
-        ? `<button data-trick="${t.id}">${t.name}</button>` : `<button disabled title="Lerne ich ab Stufe ${t.ab}">🔒 Stufe ${t.ab}</button>`).join('')}</div></div>`;
+        ? `<button data-trick="${t.id}">${t.name}</button>` : `<button disabled title="Lerne ich ab Stufe ${t.ab}">🔒 Stufe ${t.ab}</button>`).join('')}</div>
+      <button class="btn small" id="figurReset" style="margin-top:12px">🥚 Figur zurücksetzen</button></div>`;
+    $('figurReset').onclick = () => {
+      if (!confirm(`${f.name} wirklich zurücksetzen?\n\nDu bekommst ein neues Ei und wählst Farbe und Namen neu. Alle Punkte (${f.xp} ⭐) und Kunststücke gehen verloren. Deine Vokabeln bleiben erhalten.`)) return;
+      delete daten.figur; speichern(); renderSetup(); toast('🥚 Ein neues Ei ist da!');
+    };
     const bild = K.querySelector('.bild');
     K.querySelectorAll('[data-trick]').forEach(b => b.onclick = () => trick(bild, b.dataset.trick));
     bild.onclick = () => info.s < 3 ? (bild.classList.remove('huepf'), void bild.offsetWidth, bild.classList.add('huepf')) : zufallsTrick(bild);
