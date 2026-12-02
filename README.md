@@ -9,4 +9,4 @@ Läuft direkt im Browser: **https://bnbsinfo.github.io/vokabeltrainer/**
 - Neue Vokabeln werden geprüft: Rechtschreibung (Wiktionary), Übersetzung (MyMemory), Doppelte, vertauschte Sprachen
 - Bunt und kindgerecht: Konfetti, Sterne und eine Eule, die anfeuert
 
-Die Vokabeln werden nur im eigenen Browser gespeichert (localStorage). Zum Sichern oder Übertragen auf ein anderes Gerät: Export/Import.
+Die Vokabeln werden im eigenen Browser gespeichert (localStorage). In Chrome und Edge kann man zusätzlich eine Speicherdatei anlegen – jede Änderung wird dann automatisch dort gesichert. Außerdem gibt es Export/Import.

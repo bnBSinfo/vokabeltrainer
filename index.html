@@ -234,6 +234,17 @@
 
   <!-- VOKABELN -->
   <section id="vokabeln">
+    <div class="card" id="dateiKarte">
+      <h2>💾 Speicherdatei</h2>
+      <p class="muted" style="margin-top:0" id="dateiStatus"></p>
+      <div class="actions" id="dateiBtns">
+        <button class="btn primary" id="dateiNeuBtn">📄 Neue Speicherdatei anlegen</button>
+        <button class="btn" id="dateiOeffnenBtn">📂 Speicherdatei öffnen</button>
+        <button class="btn" id="dateiVerbindenBtn" hidden>🔗 Wieder verbinden</button>
+        <button class="btn" id="dateiTrennenBtn" hidden>✕ Trennen</button>
+      </div>
+    </div>
+
     <div class="card">
       <h2 id="formTitel">Neue Vokabel</h2>
       <form id="vokForm" autocomplete="off">
@@ -330,7 +341,77 @@
     } catch (e) {}
     return { vokabeln: START.map(([en, de, thema, bsp]) => neu(en, de, thema, bsp)), runden: 0 };
   }
-  function speichern() { localStorage.setItem(KEY, JSON.stringify(daten)); }
+  function speichern() {
+    daten.geaendert = Date.now();
+    localStorage.setItem(KEY, JSON.stringify(daten));
+    if (datei.aktiv) { clearTimeout(datei.timer); datei.timer = setTimeout(inDateiSchreiben, 400); }
+  }
+
+  // ---------- Automatisches Speichern in eine Datei (Chrome/Edge: File System Access API) ----------
+  const datei = { handle: null, aktiv: false, timer: null, zuletzt: null, fehler: '' };
+  const dateiGeht = 'showSaveFilePicker' in window;
+  const DATEITYP = { types: [{ description: 'Vokabeln', accept: { 'application/json': ['.json'] } }] };
+  function idb(mode, fn) {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('vokabeltrainer', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('h');
+      r.onerror = () => rej(r.error);
+      r.onsuccess = () => {
+        const tx = r.result.transaction('h', mode), q = fn(tx.objectStore('h'));
+        tx.oncomplete = () => res(q && q.result); tx.onerror = () => rej(tx.error);
+      };
+    });
+  }
+  async function inDateiSchreiben() {
+    if (!datei.aktiv) return;
+    try {
+      const w = await datei.handle.createWritable();
+      await w.write(JSON.stringify(daten, null, 2)); await w.close();
+      datei.zuletzt = new Date(); datei.fehler = '';
+    } catch (e) { datei.aktiv = false; datei.fehler = 'Speichern in die Datei hat nicht geklappt. Bitte neu verbinden.'; }
+    renderDatei();
+  }
+  async function dateiLesen(h) {
+    const d = JSON.parse(await (await h.getFile()).text() || '{}');
+    return d && Array.isArray(d.vokabeln) ? d : null;
+  }
+  async function dateiAktivieren(h, laden) {
+    if (await h.requestPermission({ mode: 'readwrite' }) !== 'granted') { datei.fehler = 'Ohne Erlaubnis kann nicht gespeichert werden.'; return renderDatei(); }
+    datei.handle = h; datei.aktiv = true;
+    await idb('readwrite', st => st.put(h, 'datei'));
+    let ausDatei = null;
+    try { ausDatei = await dateiLesen(h); } catch (e) {}
+    // Neuerer Stand gewinnt: Datei → Browser laden, sonst Browser → Datei schreiben
+    if (ausDatei && (laden || (ausDatei.geaendert || 0) > (daten.geaendert || 0))) {
+      daten = ausDatei; localStorage.setItem(KEY, JSON.stringify(daten));
+      renderSetup(); renderListe(); datei.zuletzt = new Date(); renderDatei();
+    } else await inDateiSchreiben();
+  }
+  function renderDatei() {
+    if (!dateiGeht) {
+      $('dateiStatus').innerHTML = 'Automatisches Speichern in eine Datei geht nur in <strong>Chrome</strong> oder <strong>Edge</strong>. Hier kannst du unten mit „Exportieren“ eine Sicherung herunterladen.';
+      $('dateiBtns').hidden = true; return;
+    }
+    const name = datei.handle ? `<strong>${esc(datei.handle.name)}</strong>` : '';
+    $('dateiStatus').innerHTML = datei.aktiv
+      ? `✅ Jede Änderung wird automatisch in ${name} gespeichert${datei.zuletzt ? ` (zuletzt um ${datei.zuletzt.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' })})` : ''}.`
+      : datei.handle ? `⏸ Verbunden war ${name}. Klicke auf „Wieder verbinden“, damit weiter automatisch gespeichert wird.`
+      : 'Lege eine Datei auf deinem Computer an – dann wird jede Änderung automatisch darin gespeichert. Auch der Lernstand.';
+    if (datei.fehler) $('dateiStatus').innerHTML += `<br><span style="color:var(--bad)">${esc(datei.fehler)}</span>`;
+    $('dateiVerbindenBtn').hidden = !datei.handle || datei.aktiv;
+    $('dateiTrennenBtn').hidden = !datei.handle;
+  }
+  async function dateiStart() {
+    renderDatei();
+    if (!dateiGeht) return;
+    try {
+      const h = await idb('readonly', st => st.get('datei'));
+      if (!h) return;
+      datei.handle = h;
+      if (await h.queryPermission({ mode: 'readwrite' }) === 'granted') await dateiAktivieren(h, false);
+      renderDatei();
+    } catch (e) {}
+  }
   function neu(en, de, thema, bsp) {
     return { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), en: en.trim(), de: de.trim(),
       thema: (thema || '').trim() || 'Allgemein', bsp: (bsp || '').trim(), fach: 1, faellig: 0, richtig: 0, falsch: 0 };
@@ -862,7 +943,30 @@
     speichern(); renderStatistik();
   };
 
+  $('dateiNeuBtn').onclick = async () => {
+    try {
+      const h = await showSaveFilePicker({ suggestedName: 'meine-vokabeln.json', ...DATEITYP });
+      daten.geaendert = Date.now(); localStorage.setItem(KEY, JSON.stringify(daten));
+      await dateiAktivieren(h, false);
+    } catch (e) { if (e.name !== 'AbortError') { datei.fehler = 'Die Datei konnte nicht angelegt werden.'; renderDatei(); } }
+  };
+  $('dateiOeffnenBtn').onclick = async () => {
+    try {
+      const [h] = await showOpenFilePicker(DATEITYP);
+      if (!(await dateiLesen(h))) { datei.fehler = 'Das ist keine Vokabel-Datei.'; return renderDatei(); }
+      if (!confirm(`Vokabeln aus „${h.name}“ laden? Die Vokabeln hier im Browser werden dadurch ersetzt.`)) return;
+      await dateiAktivieren(h, true);
+    } catch (e) { if (e.name !== 'AbortError') { datei.fehler = 'Die Datei konnte nicht geöffnet werden.'; renderDatei(); } }
+  };
+  $('dateiVerbindenBtn').onclick = () => dateiAktivieren(datei.handle, false).catch(() => { datei.fehler = 'Die Datei wurde nicht gefunden (verschoben oder gelöscht?).'; renderDatei(); });
+  $('dateiTrennenBtn').onclick = async () => {
+    Object.assign(datei, { handle: null, aktiv: false, zuletzt: null, fehler: '' });
+    await idb('readwrite', st => st.delete('datei')).catch(() => {});
+    renderDatei();
+  };
+
   renderSetup();
+  dateiStart();
 })();
 </script>
 </body>
