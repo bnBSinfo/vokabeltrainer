@@ -415,7 +415,7 @@
 <script>
 (() => {
   'use strict';
-  const VERSION = '1.12';
+  const VERSION = '1.13';
   const KEY = 'vokabeltrainer.v1';
   // Wiederholungsabstände pro Fach in Tagen (Fach 1–5)
   const ABSTAND = [0, 0, 1, 3, 7, 14];
@@ -869,6 +869,37 @@
     { xp: 6500, name: 'Glitzer-Drache', neu: 'Ich glitzere wie ein Stern!' }
   ];
   const FIGURFARBEN = ['#8b3dff', '#ff4fa3', '#2ed47a', '#2fa8ff', '#ff9a1f', '#ff5a4f'];
+  // Jede Farbe = ein anderes Wesen (Namen für Stufe 3–10, Neues für Stufe 5–8, Spezial-Kunststück ab Stufe 8)
+  const WESEN = {
+    '#8b3dff': { id: 'drache', name: 'Drache', ein: 'ein Drache', emoji: '🐉',
+      namen: ['Baby-Drache', 'Kleiner Drache', 'Mutiger Drache', 'Flatter-Drache', 'Drachen-Kind', 'Flug-Drache', 'Drachen-König', 'Glitzer-Drache'],
+      neu: ['Ich habe Hörner bekommen!', 'Ich habe kleine Flügel bekommen!', 'Ich habe einen Schwanz bekommen!', 'Meine Flügel sind riesig geworden!'],
+      spezial: { name: '🔥 Feuer spucken', sagt: 'Ein echter Drache! 🔥', effekt: '🔥' } },
+    '#ff4fa3': { id: 'einhorn', name: 'Einhorn', ein: 'ein Einhorn', emoji: '🦄',
+      namen: ['Baby-Einhorn', 'Kleines Einhorn', 'Einhorn-Fohlen', 'Regenbogen-Fohlen', 'Einhorn', 'Flügel-Einhorn', 'Einhorn-König', 'Glitzer-Einhorn'],
+      neu: ['Ich habe ein Horn bekommen!', 'Ich habe eine Regenbogen-Mähne!', 'Ich habe einen Regenbogen-Schweif!', 'Ich habe Flügel bekommen!'],
+      spezial: { name: '💖 Herzen zaubern', sagt: 'Ich hab dich lieb! 💖', effekt: '💖' } },
+    '#2ed47a': { id: 'dino', name: 'Dino', ein: 'ein Dino', emoji: '🦖',
+      namen: ['Baby-Dino', 'Kleiner Dino', 'Stachel-Dino', 'Großer Stachel-Dino', 'Dino', 'Riesen-Dino', 'Dino-König', 'Glitzer-Dino'],
+      neu: ['Ich habe Rückenstacheln bekommen!', 'Meine Stacheln sind gewachsen!', 'Ich habe einen starken Schwanz!', 'Ich habe noch mehr Stacheln!'],
+      spezial: { name: '🦖 Brüllen', sagt: 'RAAAWR! 🦖', effekt: '💥' } },
+    '#2fa8ff': { id: 'axolotl', name: 'Axolotl', ein: 'ein Axolotl', emoji: '🦎',
+      namen: ['Baby-Axolotl', 'Kleiner Axolotl', 'Wedel-Axolotl', 'Flossen-Axolotl', 'Schwimm-Axolotl', 'Riesen-Axolotl', 'Axolotl-König', 'Glitzer-Axolotl'],
+      neu: ['Ich habe Kiemen-Wedel bekommen!', 'Ich habe eine Rückenflosse!', 'Ich habe eine Schwanzflosse!', 'Meine Kiemen sind riesig!'],
+      spezial: { name: '🫧 Blubberblasen', sagt: 'Blubb, blubb! 🫧', effekt: '🫧' } },
+    '#ff9a1f': { id: 'fuchs', name: 'Fuchs', ein: 'ein Fuchs', emoji: '🦊',
+      namen: ['Baby-Fuchs', 'Kleiner Fuchs', 'Fuchs-Welpe', 'Buschschwanz-Fuchs', 'Zwei-Schwanz-Fuchs', 'Zauberfuchs', 'Fuchs-König', 'Glitzer-Fuchs'],
+      neu: ['Ich habe spitze Ohren bekommen!', 'Ich habe einen buschigen Schwanz!', 'Ich habe zwei Schwänze!', 'Ich habe drei Schwänze – ich bin ein Zauberfuchs!'],
+      spezial: { name: '🔮 Zauberfeuer', sagt: 'Blaues Zauberfeuer! 🔮', effekt: '🔮' } },
+    '#ff5a4f': { id: 'phoenix', name: 'Phönix', ein: 'ein Phönix', emoji: '🐦‍🔥',
+      namen: ['Feuer-Küken', 'Kleiner Feuervogel', 'Feuervogel', 'Flatter-Feuervogel', 'Junger Phönix', 'Phönix', 'Phönix-König', 'Glitzer-Phönix'],
+      neu: ['Ich habe eine Federkrone bekommen!', 'Ich habe Flügel bekommen!', 'Ich habe lange Schwanzfedern!', 'Meine Flügel sind riesig!'],
+      spezial: { name: '🔥 Feuerflügel', sagt: 'Ich brenne vor Freude! 🔥', effekt: '🔥' } }
+  };
+  const wesenVon = farbe => WESEN[farbe] || WESEN['#8b3dff'];
+  const wesen = () => wesenVon(figur().farbe);
+  function stufeName(st, w = wesen()) { return st <= 2 ? STUFEN[st - 1].name : w.namen[Math.min(st, 10) - 3]; }
+  function stufeNeu(st, w = wesen()) { return st >= 5 && st <= 8 ? w.neu[st - 5] : STUFEN[Math.min(st, 10) - 1].neu; }
   const NACH10 = 1500; // Punkte pro Level nach Stufe 10
   function figur() {
     daten.figur = Object.assign({ name: '', farbe: '', xp: 0, tag: '', serie: 0, gesehen: 1 }, daten.figur);
@@ -893,9 +924,9 @@
   }
   function stufenInfo(xp) {
     const s = stufeVon(xp);
-    if (s < 10) return { s, name: STUFEN[s - 1].name, von: STUFEN[s - 1].xp, bis: STUFEN[s].xp, neu: STUFEN[s].neu };
+    if (s < 10) return { s, name: stufeName(s), von: STUFEN[s - 1].xp, bis: STUFEN[s].xp, neu: stufeNeu(s + 1) };
     const von = STUFEN[9].xp + (s - 10) * NACH10;
-    return { s, name: STUFEN[9].name, von, bis: von + NACH10, neu: `Level ${s + 1}!` };
+    return { s, name: stufeName(10), von, bis: von + NACH10, neu: `Level ${s + 1}!` };
   }
   const heute = (d = new Date()) => d.toISOString().slice(0, 10);
   function tageOhneUeben() { const f = figur(); return f.tag ? Math.round((new Date(heute()) - new Date(f.tag)) / TAG) : 0; }
@@ -956,7 +987,7 @@
   function baue3D(el) {
     const T = window.THREE;
     el.classList.add('ist3d');
-    const stufe = Math.min(+el.dataset.stufe || 1, 10), schlaf = !!el.dataset.schlaf;
+    const stufe = Math.min(+el.dataset.stufe || 1, 10), schlaf = !!el.dataset.schlaf, art = wesenVon(el.dataset.farbe).id;
     const farbe = new T.Color(el.dataset.farbe), hell = farbe.clone().lerp(new T.Color(0xffffff), .55);
     const px = Math.max(el.clientWidth, 96);
     const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
@@ -964,6 +995,8 @@
     renderer.setSize(px, px, false);
     renderer.outputColorSpace = T.SRGBColorSpace;
     const canvas = renderer.domElement;
+    let verloren = false;
+    canvas.addEventListener('webglcontextlost', () => { verloren = true; });
     canvas.className = 'figur-svg';
     canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'Deine Figur in 3D');
 
@@ -1023,44 +1056,101 @@
           lid.rotation.z = Math.PI; lid.position.z = er * .45; g.add(lid);
         } else {
           g.add(kugel(er, weiss));
-          g.add(kugel(er * .55, dunkel, s * er * .05, -er * .08, er * .62));
-          g.add(kugel(er * .17, mat(0xffffff, { emissive: 0xffffff }), s * er * .05 + er * .2, er * .2, er * .98));
+          g.add(kugel(er * .55, dunkel, s * er * .05, -er * .08, er * .76, 1, 1, .5));
+          g.add(kugel(er * .17, mat(0xffffff, { emissive: 0xffffff }), s * er * .05 + er * .2, er * .2, er * 1.02, 1, 1, .5));
           t3.augen.push(g);
         }
         fig.add(g);
         // Bäckchen
         fig.add(kugel(r * .13, mat(0xff8fb8, { roughness: .8 }), s * r * .56, ey - r * .24, r * .73, 1, .55, .35));
       });
-      // Mund
-      if (schlaf) fig.add(kugel(r * .07, dunkel, 0, ey - r * .4, r * .87, 1, .8, .5));
+      const kegel = (rad, h, m, x, y, z) => { const k = new T.Mesh(new T.ConeGeometry(rad, h, 24), m); k.position.set(x, y, z); fig.add(k); return k; };
+      // Mund (Phönix: Schnabel)
+      if (art === 'phoenix') { const sn = kegel(r * .11, r * .3, mat(0xffc21f, { roughness: .3 }), 0, ey - r * .24, r * .98); sn.rotation.x = Math.PI / 2; }
+      else if (schlaf) fig.add(kugel(r * .07, dunkel, 0, ey - r * .4, r * .87, 1, .8, .5));
       else { const m = new T.Mesh(new T.TorusGeometry(r * .15, .04, 10, 28, Math.PI), mat(0xd6336c)); m.rotation.z = Math.PI; m.position.set(0, ey - r * .3, r * .88); m.rotation.x = -.25; fig.add(m); }
       if (stufe >= 4) [-1, 1].forEach(s => {
         fig.add(kugel(r * .27, koerperMat, s * r * .45, BODEN + r * .12, r * .3, 1.1, .55, 1.35));
         const arm = kugel(r * .2, koerperMat, s * r * .97, by - r * .05, r * .12, .7, 1.25, .8); arm.rotation.z = s * .55; fig.add(arm);
         if (s === 1) t3.arm = arm;
       });
-      if (stufe >= 5) [-1, 1].forEach(s => {
-        const h = new T.Mesh(new T.ConeGeometry(r * .14, r * .45, 24), gold);
-        h.position.set(s * r * .45, by + r * .95, -r * .05); h.rotation.z = -s * .38; fig.add(h);
-      });
-      if (stufe >= 6) {
-        const w = stufe >= 8 ? 1.25 : .75, f = new T.Shape();
+      // ---- Teile je nach Wesen ----
+      const fluegel = (w, fm) => {
+        const f = new T.Shape();
         f.moveTo(0, 0); f.quadraticCurveTo(w * .6, w * .95, w * 1.15, w * .8); f.quadraticCurveTo(w * .85, w * .4, w * 1.05, w * .1);
         f.quadraticCurveTo(w * .65, w * .12, w * .6, -w * .2); f.quadraticCurveTo(w * .35, 0, 0, -w * .2);
         const geo = new T.ExtrudeGeometry(f, { depth: .05, bevelEnabled: false });
-        const fm = mat(farbe, { transparent: true, opacity: .78, side: T.DoubleSide });
         [-1, 1].forEach(s => {
           const pivot = new T.Group(); pivot.position.set(s * r * .3, by + r * .25, -r * .62);
           const fl = new T.Mesh(geo, fm); fl.scale.x = s; pivot.add(fl); fig.add(pivot);
           t3.fluegel.push({ pivot, s });
         });
+      };
+      const durchsichtig = (c, o = {}) => mat(c, Object.assign({ transparent: true, opacity: .82, side: T.DoubleSide }, o));
+      const ruecken = a => new T.Vector3(0, by + Math.cos(a) * r * .93, -Math.sin(a) * r * .93); // a = 0 oben, π/2 hinten
+      const REGENBOGEN = [0xff4f6d, 0xff9a1f, 0xffd23f, 0x2ed47a, 0x2fa8ff, 0x8b3dff];
+      const gruppe = (x, y, z, rx = 0, rz = 0) => { const g = new T.Group(); g.position.set(x, y, z); g.rotation.set(rx, 0, rz); fig.add(g); return g; };
+
+      if (art === 'drache') {
+        if (stufe >= 5) [-1, 1].forEach(s => { const h = kegel(r * .14, r * .45, gold, s * r * .45, by + r * .95, -r * .05); h.rotation.z = -s * .38; });
+        if (stufe >= 6) fluegel(stufe >= 8 ? 1.25 : .75, durchsichtig(farbe));
+        if (stufe >= 7) {
+          const k = new T.CatmullRomCurve3([new T.Vector3(0, by - r * .55, -r * .7), new T.Vector3(r * .35, by - r * .75, -r * 1.2),
+            new T.Vector3(r * .8, by - r * .45, -r * 1.4), new T.Vector3(r * .95, by, -r * 1.3)]);
+          fig.add(new T.Mesh(new T.TubeGeometry(k, 40, r * .1, 12), koerperMat));
+          kegel(r * .15, r * .32, gold, r * .95, by + r * .14, -r * 1.3);
+        }
       }
-      if (stufe >= 7) {
-        const k = new T.CatmullRomCurve3([new T.Vector3(0, by - r * .55, -r * .7), new T.Vector3(r * .35, by - r * .75, -r * 1.2),
-          new T.Vector3(r * .8, by - r * .45, -r * 1.4), new T.Vector3(r * .95, by, -r * 1.3)]);
-        fig.add(new T.Mesh(new T.TubeGeometry(k, 40, r * .1, 12), koerperMat));
-        const spitze = new T.Mesh(new T.ConeGeometry(r * .15, r * .32, 20), gold);
-        spitze.position.set(r * .95, by + r * .14, -r * 1.3); fig.add(spitze);
+      if (art === 'einhorn') {
+        if (stufe >= 5) {
+          [-1, 1].forEach(s => { const o = kegel(r * .15, r * .35, koerperMat, s * r * .52, by + r * .86, -r * .12); o.rotation.z = -s * .4; });
+          const th = .35, hc = new T.Vector3(0, by + r * 1.12, r * .26), hl = r * .62;
+          const horn = kegel(r * .11, hl, mat(0xfff3c4, { metalness: .3, roughness: .25, emissive: 0x3a2a00 }), hc.x, hc.y, hc.z); horn.rotation.x = th;
+          [-.18, -.02, .14].forEach(d => {
+            const ring = new T.Mesh(new T.TorusGeometry(r * .11 * (hl / 2 - d * r) / hl + r * .01, r * .018, 8, 20), gold);
+            ring.position.set(0, hc.y + d * r * Math.cos(th), hc.z + d * r * Math.sin(th)); ring.rotation.x = th - Math.PI / 2; fig.add(ring);
+          });
+        }
+        if (stufe >= 6) for (let i = 0; i < 6; i++) { const p = ruecken(.15 + i * .28).multiplyScalar(1); fig.add(kugel(r * .18, mat(REGENBOGEN[i]), p.x, p.y, p.z * 1.03)); }
+        if (stufe >= 7) [0, 1, 2].forEach(j => {
+          const g = gruppe((j - 1) * r * .14, by - r * .4, -r * .85, -1.0, (j - 1) * .35);
+          g.add(kugel(r * .13, mat(REGENBOGEN[j * 2]), 0, r * .4, 0, 1, 2.6, 1));
+        });
+        if (stufe >= 8) fluegel(.85, durchsichtig(0xffffff, { opacity: .92 }));
+      }
+      if (art === 'dino' && stufe >= 5) {
+        const n = stufe >= 8 ? 7 : stufe >= 6 ? 5 : 3, gr = stufe >= 6 ? 1.4 : 1, sm = mat(stufe >= 6 ? 0xffd23f : 0xff9a1f);
+        for (let i = 0; i < n; i++) { const a = .1 + i * (1.5 / (n - 1)), p = ruecken(a); const k = kegel(r * .12 * gr, r * .3 * gr, sm, p.x, p.y, p.z); k.rotation.x = -a; }
+        if (stufe >= 7) { const sw = kegel(r * .32, r * 1.3, koerperMat, 0, by - r * .55, -r * 1.15); sw.rotation.x = -(Math.PI / 2 + .3); }
+      }
+      if (art === 'fuchs') {
+        if (stufe >= 5) [-1, 1].forEach(s => {
+          const o = kegel(r * .22, r * .55, koerperMat, s * r * .48, by + r * .95, -r * .02); o.rotation.z = -s * .3;
+          const i = kegel(r * .12, r * .32, mat(hell), s * r * .47, by + r * .92, r * .1); i.rotation.z = -s * .3;
+        });
+        const n = stufe >= 8 ? 3 : stufe >= 7 ? 2 : stufe >= 6 ? 1 : 0, lage = [[0], [-.5, .5], [-.8, 0, .8]][n - 1] || [];
+        lage.forEach(o => {
+          const g = gruppe(o * r * .45, by - r * .45, -r * .8, -1.0, -o * .55);
+          g.add(kugel(r * .3, koerperMat, 0, r * .45, 0, .9, 1.7, .9));
+          g.add(kugel(r * .2, mat(0xffffff), 0, r * .95, 0, 1, 1.1, 1));
+        });
+      }
+      if (art === 'phoenix') {
+        if (stufe >= 5) [-1, 0, 1].forEach(i => { const k = kugel(r * .09, mat(i ? 0xff9a1f : 0xffd23f), i * r * .16, by + r * 1.05, -r * .05, .8, 2.6, .8); k.rotation.z = -i * .4; fig.add(k); });
+        if (stufe >= 6) fluegel(stufe >= 8 ? 1.3 : .75, durchsichtig(stufe >= 8 ? 0xff9a1f : 0xffd23f, { opacity: .9, emissive: 0x401000 }));
+        if (stufe >= 7) [0xffd23f, 0xff9a1f, 0xff5a4f, 0xff9a1f, 0xffd23f].forEach((c, i) => {
+          const g = gruppe(0, by - r * .5, -r * .75, -1.1, (i - 2) * .32);
+          g.add(kugel(r * .12, mat(c, { emissive: 0x301000 }), 0, r * .6, 0, .7, 3.2, .5));
+        });
+      }
+      if (art === 'axolotl') {
+        const kiemen = mat(0xff7eb6, { roughness: .6 }), gs = stufe >= 8 ? 1.5 : 1;
+        if (stufe >= 5) [-1, 1].forEach(s => [0, 1, 2].forEach(j => {
+          const g = gruppe(s * r * .8, by + r * (.5 - j * .25), 0, 0, -s * (1.15 - j * .45));
+          g.add(kugel(r * .09 * gs, kiemen, 0, r * .24 * gs, 0, .8, 2.6, .8));
+        }));
+        if (stufe >= 6) { const fl = kugel(r * .5, durchsichtig(hell.getHex()), 0, by + r * .6, -r * .55, .12, 1, 1.4); fl.rotation.x = .7; fig.add(fl); }
+        if (stufe >= 7) { const fl = kugel(r * .55, durchsichtig(hell.getHex()), 0, by - r * .35, -r * 1.25, .12, .9, 1.6); fl.rotation.x = -.3; fig.add(fl); }
       }
       if (stufe >= 9) {
         const krone = new T.Group(); krone.position.set(0, by + r * .9, 0); krone.rotation.x = -.12;
@@ -1106,6 +1196,10 @@
       if (!canvas.isConnected) {
         if (++weg > 20) { renderer.dispose(); scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); renderer.forceContextLoss(); return; }
       } else weg = 0;
+      if (verloren) {
+        // 3D nicht mehr möglich → 2D-Figur anzeigen
+        canvas.insertAdjacentHTML('afterend', figurSVG(stufe, el.dataset.farbe, schlaf)); canvas.remove(); renderer.dispose(); return;
+      }
       requestAnimationFrame(frame);
       if (document.hidden) return;
       const t = uhr.getElapsedTime();
@@ -1115,7 +1209,8 @@
       const p = trickName ? Math.min(1, (t - trickStart) / ({ tanzen: 2, fliegen: 2.4, purzelbaum: 1.3 }[trickName] || 1.2)) : 0;
       const weich = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
       fig.rotation.set(0, 0, 0);
-      fig.rotation.y = dreh + (zieht ? 0 : Math.sin(t * .6) * .35);
+      // leicht schräg (Dreiviertel-Ansicht), damit man auch Mähne, Stacheln und Schwänze sieht
+      fig.rotation.y = .35 + dreh + (zieht ? 0 : Math.sin(t * .5) * .45);
       if (trickName === 'tanzen') fig.rotation.y += weich(p) * Math.PI * 2;
       if (trickName === 'purzelbaum') fig.rotation.x = -weich(Math.min(1, Math.max(0, (p - .15) / .6))) * Math.PI * 2;
       if (stufe <= 2) fig.rotation.z = stufe === 2 ? Math.sin(t * 6) * .1 * (Math.sin(t * 1.3) > .3 ? 1 : .15) : Math.sin(t * 1.5) * .03;
@@ -1126,7 +1221,7 @@
       t3.fluegel.forEach(({ pivot, s }) => { pivot.rotation.y = s * (-.55 + Math.sin(t * flatter) * .35); });
       if (t3.arm) t3.arm.rotation.z = trickName === 'winken' ? .55 + 1.6 + Math.sin(t * 14) * .45 : .55;
       t3.funkeln.forEach(st => { const a = st.userData.a + t * .8; st.position.set(Math.sin(a) * 1.55, st.userData.h + Math.sin(t * 2 + st.userData.a) * .12, Math.cos(a) * 1.1); st.rotation.y = t * 3; });
-      renderer.render(scene, cam);
+      try { renderer.render(scene, cam); } catch (e) { verloren = true; }
     }
     frame();
   }
@@ -1142,15 +1237,16 @@
     { id: 'zaubern', name: '✨ Zaubern', ab: 9, sagt: 'Abrakadabra! ✨' },
     { id: 'regenbogen', name: '🌈 Regenbogen', ab: 10, sagt: 'Ein Regenbogen nur für dich! 🌈' }
   ];
-  const tricksFrei = () => TRICKS.filter(t => t.ab <= stufeVon(figur().xp));
+  const trickListe = () => TRICKS.map(t => t.id === 'feuer' ? Object.assign({}, t, wesen().spezial) : t);
+  const tricksFrei = () => trickListe().filter(t => t.ab <= stufeVon(figur().xp));
   function trick(el, id) {
     if (!el) return;
-    const t = TRICKS.find(x => x.id === id);
+    const t = trickListe().find(x => x.id === id);
     TRICKS.forEach(x => el.classList.remove('t-' + x.id));
     void el.offsetWidth; el.classList.add('t-' + id);
     setTimeout(() => el.classList.remove('t-' + id), 2500);
     const effekt = (cls, txt, css) => { const e = document.createElement('span'); e.className = 'effekt ' + cls; e.textContent = txt; if (css) e.style.cssText += css; el.appendChild(e); setTimeout(() => e.remove(), 2500); };
-    if (id === 'feuer') { effekt('feuer', '🔥'); setTimeout(() => effekt('feuer', '🔥'), 250); setTimeout(() => effekt('feuer', '🔥'), 500); }
+    if (id === 'feuer') { const e = wesen().spezial.effekt; effekt('feuer', e); setTimeout(() => effekt('feuer', e), 250); setTimeout(() => effekt('feuer', e), 500); }
     if (id === 'zaubern') for (let i = 0; i < 8; i++) setTimeout(() => effekt('stern', '✨', `left:${Math.random() * 90}%;top:${Math.random() * 80}%`), i * 120);
     if (id === 'regenbogen') { effekt('regenbogen', '🌈'); konfetti(40); }
     const blase = $('figurBlase');
@@ -1163,14 +1259,16 @@
     if (!f.farbe) {
       K.innerHTML = `<div class="bild">${figurBild(1, FIGURFARBEN[0])}</div><div class="info">
         <h2>🥚 Du hast ein Ei gefunden!</h2>
-        <p style="margin:6px 0">Wenn du übst, schlüpft daraus ein kleiner Freund – und mit jeder richtigen Antwort wird er größer.</p>
-        <div class="farbwahl">${FIGURFARBEN.map((c, i) => `<button style="background:${c}" data-farbe="${c}" class="${i ? '' : 'sel'}" aria-label="Farbe ${i + 1}"></button>`).join('')}</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="figurName" placeholder="Wie soll er heißen?" maxlength="20" style="max-width:240px">
+        <p style="margin:6px 0">Wenn du übst, schlüpft daraus ein kleiner Freund – und mit jeder richtigen Antwort wird er größer. Jede Farbe ist ein anderes Wesen!</p>
+        <div class="farbwahl">${FIGURFARBEN.map((c, i) => `<button style="background:${c}" data-farbe="${c}" class="${i ? '' : 'sel'}" title="${WESEN[c].name}" aria-label="${WESEN[c].name}"></button>`).join('')}</div>
+        <p style="margin:0 0 10px;font-weight:700" id="wesenInfo">Daraus schlüpft: ${WESEN[FIGURFARBEN[0]].emoji} ${WESEN[FIGURFARBEN[0]].ein}</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="figurName" placeholder="Wie soll es heißen?" maxlength="20" style="max-width:240px">
         <button class="btn primary" id="figurOk">Ei behalten 💛</button></div></div>`;
       let farbe = FIGURFARBEN[0];
-      K.querySelectorAll('[data-farbe]').forEach(b => b.onclick = () => {
-        farbe = b.dataset.farbe; K.querySelectorAll('[data-farbe]').forEach(x => x.classList.toggle('sel', x === b));
+      K.querySelectorAll('.farbwahl [data-farbe]').forEach(b => b.onclick = () => {
+        farbe = b.dataset.farbe; K.querySelectorAll('.farbwahl [data-farbe]').forEach(x => x.classList.toggle('sel', x === b));
         K.querySelector('.bild').innerHTML = figurBild(1, farbe);
+        $('wesenInfo').textContent = `Daraus schlüpft: ${WESEN[farbe].emoji} ${WESEN[farbe].ein}`;
       });
       $('figurOk').onclick = () => {
         f.name = $('figurName').value.trim() || 'Drachi'; f.farbe = farbe; f.gesehen = stufeVon(f.xp);
@@ -1188,7 +1286,7 @@
       <div class="blase" id="figurBlase">${text}</div>
       <div class="xpbar"><div style="width:${anteil}%"></div></div>
       <div class="muted">⭐ ${f.xp} Punkte – noch ${info.bis - f.xp} bis: ${esc(info.neu)}</div>
-      <div class="tricks">${info.s < 3 ? '<span class="muted">🥚 Wenn ich geschlüpft bin, lerne ich Kunststücke!</span>' : TRICKS.map(t => t.ab <= info.s
+      <div class="tricks">${info.s < 3 ? '<span class="muted">🥚 Wenn ich geschlüpft bin, lerne ich Kunststücke!</span>' : trickListe().map(t => t.ab <= info.s
         ? `<button data-trick="${t.id}">${t.name}</button>` : `<button disabled title="Lerne ich ab Stufe ${t.ab}">🔒 Stufe ${t.ab}</button>`).join('')}</div>
       <button class="btn small" id="figurReset" style="margin-top:12px">🥚 Figur zurücksetzen</button></div>`;
     $('figurReset').onclick = () => {
@@ -1210,8 +1308,8 @@
     if (neueStufe > f.gesehen) {
       f.gesehen = neueStufe; speichern(); setTimeout(() => konfetti(140), 300);
       return `<div class="levelup"><div class="bild">${figurBild(neueStufe, f.farbe)}</div><h2>🎉 ${esc(f.name)} ist gewachsen!</h2>
-        <p style="margin:0"><strong>Stufe ${neueStufe}: ${esc(info.name)}</strong><br>${esc(neueStufe <= 10 ? STUFEN[neueStufe - 1].neu : 'Noch ein Level stärker!')}</p>
-        ${(() => { const t = TRICKS.find(x => x.ab === neueStufe); if (t) setTimeout(() => trick(document.querySelector('.levelup .bild'), t.id), 900); return t ? `<p style="margin:6px 0 0;font-size:1.15rem"><strong>Neues Kunststück: ${t.name}!</strong></p>` : ''; })()}</div>`;
+        <p style="margin:0"><strong>Stufe ${neueStufe}: ${esc(info.name)}</strong><br>${esc(neueStufe <= 10 ? stufeNeu(neueStufe) : 'Noch ein Level stärker!')}</p>
+        ${(() => { const t = trickListe().find(x => x.ab === neueStufe); if (t) setTimeout(() => trick(document.querySelector('.levelup .bild'), t.id), 900); return t ? `<p style="margin:6px 0 0;font-size:1.15rem"><strong>Neues Kunststück: ${t.name}!</strong></p>` : ''; })()}</div>`;
     }
     return `<p class="muted" style="text-align:center">⭐ ${esc(f.name)} hat ${f.xp} Punkte${zusatz} – noch ${info.bis - f.xp} bis zur nächsten Stufe.</p>`;
   }

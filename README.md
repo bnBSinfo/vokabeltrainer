@@ -8,7 +8,7 @@ Läuft direkt im Browser: **https://bnbsinfo.github.io/vokabeltrainer/**
 - Lernkartei mit 5 Fächern (fällige Vokabeln zuerst), Statistik, Vorlesefunktion
 - Vokabeln werden geprüft – neue beim Eingeben, bestehende mit „Alle prüfen“: Rechtschreibung und Großschreibung (Wiktionary), Übersetzung (MyMemory), Doppelte, vertauschte Sprachen; Korrektur per Klick
 - Bunt und kindgerecht: Konfetti, Sterne und eine Eule, die anfeuert
-- Eigene 3D-Figur (drehbar mit Maus oder Finger; ohne Internet als 2D-Bild): Aus einem Ei schlüpft ein kleines Monster, das mit jeder richtigen Antwort wächst (10 Stufen bis zum Glitzer-Drachen) und mit jeder Stufe ein neues Kunststück lernt: winken, springen, tanzen, fliegen, Purzelbaum, Feuer spucken, zaubern, Regenbogen
+- Eigene 3D-Figur (drehbar mit Maus oder Finger; ohne Internet als 2D-Bild): Jede Farbe ist ein anderes Wesen – Drache, Einhorn, Dino, Axolotl, Fuchs oder Phönix. Aus dem Ei schlüpft es und wächst mit jeder richtigen Antwort (10 Stufen), lernt Kunststücke (winken, springen, tanzen, fliegen, Purzelbaum, ein eigenes Spezial, zaubern, Regenbogen). Falsche Antworten kosten Punkte, die Figur schrumpft aber nie.
 - Challenges: 3 neue Tages-Challenges jeden Tag und die 60-Sekunden-Blitz-Challenge mit Combo und Rekord
 
 Die Vokabeln werden im eigenen Browser gespeichert (localStorage). In Chrome und Edge kann man zusätzlich eine Speicherdatei anlegen – jede Änderung wird dann automatisch dort gesichert. Außerdem gibt es Export/Import.
