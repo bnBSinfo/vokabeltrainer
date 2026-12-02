@@ -2,7 +2,7 @@
 
 Läuft direkt im Browser: **https://bnbsinfo.github.io/vokabeltrainer/**
 
-- Vokabeln einzeln oder als Liste hinzufügen, bearbeiten, löschen, importieren/exportieren (JSON, CSV/Text)
+- Reiter „Eingeben“ nur für neue Wörter (Englisch, Deutsch, Thema); im Reiter „Meine Wörter“ Liste, Bearbeiten, Löschen, mehrere auf einmal einfügen, Sichern und Laden (JSON, CSV/Text)
 - Lernarten: Karteikarten, Multiple Choice, Eintippen, Zuordnen, Buchstabensalat
 - Richtung Englisch → Deutsch, Deutsch → Englisch oder gemischt
 - Lernkartei mit 5 Fächern (fällige Vokabeln zuerst), Statistik, Vorlesefunktion

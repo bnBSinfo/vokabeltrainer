@@ -12,6 +12,7 @@
     --pink: #ff4fa3; --orange: #ff9a1f; --yellow: #ffd23f; --green: #2ed47a; --blue: #2fa8ff; --purple: #8b3dff;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body {
     margin: 0; font-family: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
     color: var(--text); line-height: 1.5; font-size: 17px;
@@ -248,9 +249,10 @@
   <div class="wrap">
     <h1>🌈 Mein Vokabeltrainer 🇬🇧 ⇄ 🇩🇪</h1>
     <nav>
-      <button data-tab="lernen" class="active">Lernen</button>
-      <button data-tab="vokabeln">Vokabeln</button>
-      <button data-tab="statistik">Statistik</button>
+      <button data-tab="lernen" class="active">🎮 Lernen</button>
+      <button data-tab="eingeben">✏️ Eingeben</button>
+      <button data-tab="vokabeln">📋 Meine Wörter</button>
+      <button data-tab="statistik">📊 Statistik</button>
     </nav>
   </div>
 </header>
@@ -309,29 +311,18 @@
   </section>
 
   <!-- VOKABELN -->
-  <section id="vokabeln">
-    <div class="card" id="dateiKarte">
-      <h2>💾 Speicherdatei</h2>
-      <p class="muted" style="margin-top:0" id="dateiStatus"></p>
-      <div class="actions" id="dateiBtns">
-        <button class="btn primary" id="dateiNeuBtn">📄 Neue Speicherdatei anlegen</button>
-        <button class="btn" id="dateiOeffnenBtn">📂 Speicherdatei öffnen</button>
-        <button class="btn" id="dateiVerbindenBtn" hidden>🔗 Wieder verbinden</button>
-        <button class="btn" id="dateiTrennenBtn" hidden>✕ Trennen</button>
-      </div>
-    </div>
-
+  <section id="eingeben">
     <div class="card">
-      <h2 id="formTitel">Neue Vokabel</h2>
+      <h2 id="formTitel">✏️ Neues Wort</h2>
       <form id="vokForm" autocomplete="off">
         <input type="hidden" id="editId">
         <div class="row">
           <div><label for="fEn">Englisch *</label><input type="text" id="fEn" lang="en" spellcheck="true" required></div>
           <div><label for="fDe">Deutsch * <span class="muted">(mehrere mit ; trennen)</span></label><input type="text" id="fDe" lang="de" spellcheck="true" required></div>
         </div>
-        <div class="row" style="margin-top:12px">
-          <div><label for="fThema">Thema</label><input type="text" id="fThema" list="themenListe" placeholder="z. B. Alltag"><datalist id="themenListe"></datalist></div>
-          <div><label for="fBsp">Beispielsatz (optional)</label><input type="text" id="fBsp"></div>
+        <div style="margin-top:12px">
+          <div><label for="fThema">Thema <span class="muted">(optional)</span></label><input type="text" id="fThema" list="themenListe" placeholder="z. B. Alltag"><datalist id="themenListe"></datalist></div>
+          <input type="hidden" id="fBsp">
         </div>
         <div class="actions">
           <button class="btn primary" type="submit" id="speichernBtn">＋ Hinzufügen</button>
@@ -343,17 +334,9 @@
       <div class="pruef" id="pruefBox" hidden></div>
     </div>
 
-    <div class="card">
-      <h2>Mehrere auf einmal einfügen</h2>
-      <p class="muted" style="margin-top:0">Eine Vokabel pro Zeile: <code>englisch ; deutsch ; thema</code> (Thema optional). Auch Tabulator oder <code>=</code> als Trenner geht.</p>
-      <textarea id="massen" rows="4" placeholder="apple ; Apfel ; Essen&#10;to run = laufen"></textarea>
-      <div class="actions">
-        <button class="btn" id="massenBtn">Einfügen</button>
-        <button class="btn" id="exportBtn">⬇ Exportieren (JSON)</button>
-        <label class="btn" style="margin:0">⬆ Importieren<input type="file" id="importFile" accept=".json,.csv,.txt" hidden></label>
-      </div>
-    </div>
+  </section>
 
+  <section id="vokabeln">
     <div class="card">
       <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
         <h2 style="margin:0;flex:1">Meine Vokabeln <span class="muted" id="anzahlInfo"></span></h2>
@@ -369,6 +352,30 @@
         </table>
       </div>
     </div>
+    <div class="card">
+      <h2>Mehrere auf einmal einfügen</h2>
+      <p class="muted" style="margin-top:0">Eine Vokabel pro Zeile: <code>englisch ; deutsch ; thema</code> (Thema optional). Auch Tabulator oder <code>=</code> als Trenner geht.</p>
+      <textarea id="massen" rows="4" placeholder="apple ; Apfel ; Essen&#10;to run = laufen"></textarea>
+      <div class="actions">
+        <button class="btn" id="massenBtn">Einfügen</button>
+      </div>
+    </div>
+
+    <div class="card" id="dateiKarte">
+      <h2>💾 Sichern und Laden</h2>
+      <p class="muted" style="margin-top:0" id="dateiStatus"></p>
+      <div class="actions" id="dateiBtns">
+        <button class="btn primary" id="dateiNeuBtn">📄 Neue Speicherdatei anlegen</button>
+        <button class="btn" id="dateiOeffnenBtn">📂 Speicherdatei öffnen</button>
+        <button class="btn" id="dateiVerbindenBtn" hidden>🔗 Wieder verbinden</button>
+        <button class="btn" id="dateiTrennenBtn" hidden>✕ Trennen</button>
+      </div>
+      <div class="actions" style="border-top:2px dashed var(--border);padding-top:14px">
+        <button class="btn" id="exportBtn">⬇ Sicherung herunterladen</button>
+        <label class="btn" style="margin:0">⬆ Sicherung oder Liste laden<input type="file" id="importFile" accept=".json,.csv,.txt" hidden></label>
+      </div>
+    </div>
+
   </section>
 
   <!-- STATISTIK -->
@@ -532,6 +539,7 @@
     document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
     document.querySelectorAll('main section').forEach(s => s.classList.toggle('active', s.id === t));
     if (t === 'vokabeln') renderListe();
+    if (t === 'eingeben') { renderThemen(); if (!$('editId').value) $('fEn').focus(); }
     if (t === 'statistik') renderStatistik();
     if (t === 'lernen') renderSetup();
   }
@@ -610,18 +618,19 @@
     }
   };
   function bearbeiten(id) {
+    zeigeTab('eingeben');
     {
       const v = daten.vokabeln.find(x => x.id === id);
       $('editId').value = v.id; $('fEn').value = v.en; $('fDe').value = v.de; $('fThema').value = v.thema; $('fBsp').value = v.bsp;
-      $('formTitel').textContent = 'Vokabel bearbeiten'; $('speichernBtn').textContent = '💾 Speichern'; $('abbrechenBtn').hidden = false;
+      $('formTitel').textContent = '✏️ Wort bearbeiten'; $('speichernBtn').textContent = '💾 Speichern'; $('abbrechenBtn').hidden = false;
       window.scrollTo({ top: 0, behavior: 'smooth' }); $('fEn').focus();
     }
   }
   function formLeeren() {
     $('vokForm').reset(); $('editId').value = '';
-    $('formTitel').textContent = 'Neue Vokabel'; $('speichernBtn').textContent = '＋ Hinzufügen'; $('abbrechenBtn').hidden = true;
+    $('formTitel').textContent = '✏️ Neues Wort'; $('speichernBtn').textContent = '＋ Hinzufügen'; $('abbrechenBtn').hidden = true;
   }
-  $('abbrechenBtn').onclick = formLeeren;
+  $('abbrechenBtn').onclick = () => { formLeeren(); zeigeTab('vokabeln'); };
   // ---------- Prüfung neuer Vokabeln ----------
   // Online-Abgleich über den freien Übersetzungsdienst MyMemory (ohne Anmeldung)
   const cache = {};
@@ -769,7 +778,9 @@
     if (id) Object.assign(daten.vokabeln.find(x => x.id === id), { en, de, thema: $('fThema').value.trim() || 'Allgemein', bsp: $('fBsp').value.trim() });
     else { daten.vokabeln.push(neu(en, de, $('fThema').value, $('fBsp').value)); challenge('neu', { n: 1 }); }
     const thema = $('fThema').value;
-    speichern(); formLeeren(); $('fThema').value = thema; $('pruefBox').hidden = true; renderListe(); $('fEn').focus();
+    speichern(); formLeeren(); $('fThema').value = thema; $('pruefBox').hidden = true; renderListe();
+    if (id) { zeigeTab('vokabeln'); return; }
+    toast(`🌱 „${en}“ ist jetzt in deiner Sammlung!`); $('fEn').focus();
   }
   let pruefLaeuft = false;
   $('vokForm').onsubmit = async e => {
