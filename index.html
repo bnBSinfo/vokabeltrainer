@@ -149,6 +149,9 @@
   @keyframes bogen { 0% { opacity: 0; transform: translateX(-50%) scale(.3); } 30%, 75% { opacity: 1; transform: translateX(-50%) scale(1); } 100% { opacity: 0; } }
   .effekt.stern { animation: stern 1.4s ease-out forwards; font-size: 1.4rem; }
   @keyframes stern { 0% { opacity: 0; transform: scale(.2); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-40px) scale(1.3); } }
+  .version { font-size: .7rem; font-weight: 700; background: rgba(255,255,255,.3); padding: 2px 8px; border-radius: 99px; vertical-align: middle; text-shadow: none; }
+  .update { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 70; background: var(--purple); color: #fff; border-radius: 18px; padding: 12px 18px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.25); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .update button { font: inherit; font-weight: 800; border: none; border-radius: 12px; padding: 8px 14px; background: var(--yellow); color: var(--text); cursor: pointer; }
   .konfetti { position: fixed; top: -20px; width: 10px; height: 14px; z-index: 50; pointer-events: none; animation: fall linear forwards; }
   @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
   @keyframes hop { 40% { transform: scale(1.06); } }
@@ -247,7 +250,7 @@
 <body>
 <header>
   <div class="wrap">
-    <h1>🌈 Mein Vokabeltrainer 🇬🇧 ⇄ 🇩🇪</h1>
+    <h1>🌈 Mein Vokabeltrainer 🇬🇧 ⇄ 🇩🇪 <span class="version" id="version"></span></h1>
     <nav>
       <button data-tab="lernen" class="active">🎮 Lernen</button>
       <button data-tab="eingeben">✏️ Eingeben</button>
@@ -401,6 +404,7 @@
 <script>
 (() => {
   'use strict';
+  const VERSION = '1.7';
   const KEY = 'vokabeltrainer.v1';
   // Wiederholungsabstände pro Fach in Tagen (Fach 1–5)
   const ABSTAND = [0, 0, 1, 3, 7, 14];
@@ -1451,6 +1455,24 @@
 
   renderSetup();
   dateiStart();
+
+  // ---------- Version anzeigen und auf neue Version prüfen ----------
+  $('version').textContent = 'v' + VERSION;
+  document.title += ' v' + VERSION;
+  function aufUpdatePruefen() {
+    if (!/^https?:/.test(location.protocol) || document.querySelector('.update')) return;
+    fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
+      const m = t.match(/const VERSION = '([\d.]+)'/);
+      if (!m || m[1] === VERSION) return;
+      const d = document.createElement('div'); d.className = 'update';
+      d.innerHTML = `🔄 Es gibt eine neue Version (v${esc(m[1])})! <button>Jetzt laden</button>`;
+      d.querySelector('button').onclick = () => { location.href = location.pathname + '?v=' + m[1]; };
+      document.body.appendChild(d);
+    }).catch(() => {});
+  }
+  aufUpdatePruefen();
+  setInterval(aufUpdatePruefen, 5 * 60000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aufUpdatePruefen(); });
 })();
 </script>
 </body>
