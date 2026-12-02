@@ -414,7 +414,7 @@
 <script>
 (() => {
   'use strict';
-  const VERSION = '1.10';
+  const VERSION = '1.11';
   const KEY = 'vokabeltrainer.v1';
   // Wiederholungsabstände pro Fach in Tagen (Fach 1–5)
   const ABSTAND = [0, 0, 1, 3, 7, 14];
@@ -857,32 +857,44 @@
   // ---------- Figur, die beim Üben wächst ----------
   const STUFEN = [
     { xp: 0, name: 'Geheimnisvolles Ei', neu: '' },
-    { xp: 40, name: 'Wackel-Ei', neu: 'Das Ei wackelt schon!' },
-    { xp: 100, name: 'Baby', neu: 'Ich bin geschlüpft!' },
-    { xp: 200, name: 'Kleines Monster', neu: 'Ich habe Füße und Arme bekommen!' },
-    { xp: 350, name: 'Mutiges Monster', neu: 'Ich habe Hörner bekommen!' },
-    { xp: 550, name: 'Flatter-Monster', neu: 'Ich habe kleine Flügel bekommen!' },
-    { xp: 800, name: 'Drachen-Kind', neu: 'Ich habe einen Schwanz bekommen!' },
-    { xp: 1100, name: 'Flug-Drache', neu: 'Meine Flügel sind riesig geworden!' },
-    { xp: 1500, name: 'Drachen-König', neu: 'Ich trage jetzt eine Krone!' },
-    { xp: 2000, name: 'Glitzer-Drache', neu: 'Ich glitzere wie ein Stern!' }
+    { xp: 100, name: 'Wackel-Ei', neu: 'Das Ei wackelt schon!' },
+    { xp: 300, name: 'Baby', neu: 'Ich bin geschlüpft!' },
+    { xp: 600, name: 'Kleines Monster', neu: 'Ich habe Füße und Arme bekommen!' },
+    { xp: 1000, name: 'Mutiges Monster', neu: 'Ich habe Hörner bekommen!' },
+    { xp: 1600, name: 'Flatter-Monster', neu: 'Ich habe kleine Flügel bekommen!' },
+    { xp: 2400, name: 'Drachen-Kind', neu: 'Ich habe einen Schwanz bekommen!' },
+    { xp: 3400, name: 'Flug-Drache', neu: 'Meine Flügel sind riesig geworden!' },
+    { xp: 4700, name: 'Drachen-König', neu: 'Ich trage jetzt eine Krone!' },
+    { xp: 6500, name: 'Glitzer-Drache', neu: 'Ich glitzere wie ein Stern!' }
   ];
   const FIGURFARBEN = ['#8b3dff', '#ff4fa3', '#2ed47a', '#2fa8ff', '#ff9a1f', '#ff5a4f'];
+  const NACH10 = 1500; // Punkte pro Level nach Stufe 10
   function figur() {
     daten.figur = Object.assign({ name: '', farbe: '', xp: 0, tag: '', serie: 0, gesehen: 1 }, daten.figur);
-    return daten.figur;
+    const f = daten.figur;
+    // Level sind seit v1.11 schwerer: alte Punkte so umrechnen, dass die Figur ihre Stufe behält
+    if (f.skala !== 2) {
+      if (f.xp > 0) {
+        const ALT = [0, 40, 100, 200, 350, 550, 800, 1100, 1500, 2000];
+        let i = 0; ALT.forEach((x, j) => { if (f.xp >= x) i = j; });
+        if (i < 9) f.xp = Math.round(STUFEN[i].xp + (f.xp - ALT[i]) / (ALT[i + 1] - ALT[i]) * (STUFEN[i + 1].xp - STUFEN[i].xp));
+        else { const k = Math.floor((f.xp - 2000) / 600), rest = (f.xp - 2000) % 600; f.xp = Math.round(STUFEN[9].xp + k * NACH10 + rest / 600 * NACH10); }
+      }
+      f.skala = 2;
+    }
+    return f;
   }
-  // Stufe 1–10; danach weitere Level alle 600 Punkte (Aussehen bleibt Stufe 10)
+  // Stufe 1–10; danach weitere Level alle NACH10 Punkte (Aussehen bleibt Stufe 10)
   function stufeVon(xp) {
     let s = 1; STUFEN.forEach((x, i) => { if (xp >= x.xp) s = i + 1; });
-    if (s === 10) s += Math.floor((xp - 2000) / 600);
+    if (s === 10) s += Math.floor((xp - STUFEN[9].xp) / NACH10);
     return s;
   }
   function stufenInfo(xp) {
     const s = stufeVon(xp);
     if (s < 10) return { s, name: STUFEN[s - 1].name, von: STUFEN[s - 1].xp, bis: STUFEN[s].xp, neu: STUFEN[s].neu };
-    const von = 2000 + (s - 10) * 600;
-    return { s, name: STUFEN[9].name, von, bis: von + 600, neu: `Level ${s + 1}!` };
+    const von = STUFEN[9].xp + (s - 10) * NACH10;
+    return { s, name: STUFEN[9].name, von, bis: von + NACH10, neu: `Level ${s + 1}!` };
   }
   const heute = (d = new Date()) => d.toISOString().slice(0, 10);
   function tageOhneUeben() { const f = figur(); return f.tag ? Math.round((new Date(heute()) - new Date(f.tag)) / TAG) : 0; }
@@ -1294,7 +1306,7 @@
       if (ok) {
         runde.combo++; runde.maxCombo = Math.max(runde.maxCombo, runde.combo);
         runde.score += runde.combo >= 3 ? 2 : 1; runde.richtig++;
-        punkte(5); challenge('richtig');
+        punkte(3); challenge('richtig');
         if (runde.combo % 5 === 0) { konfetti(30); toast(`🔥 ${runde.combo}er-Combo!`); }
       } else { btns[i].classList.add('wrong'); runde.combo = 0; runde.falsch.push(v); }
       setTimeout(() => { if (runde && runde.modus === 'blitz' && !runde.vorbei) blitzFrage(); }, ok ? 350 : 1000);
@@ -1392,7 +1404,7 @@
   function bewerten(v, ok) {
     if (ok) { v.richtig++; v.fach = Math.min(5, v.fach + 1); }
     else { v.falsch++; v.fach = 1; }
-    punkte(ok ? 10 : 2);
+    punkte(ok ? 10 : 1);
     if (ok) challenge('richtig');
     v.faellig = Date.now() + ABSTAND[v.fach] * TAG;
     speichern();
