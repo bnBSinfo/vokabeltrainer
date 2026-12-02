@@ -6,20 +6,75 @@
 <title>Vokabeltrainer Englisch – Deutsch</title>
 <style>
   :root {
-    --bg: #f4f6fb; --card: #fff; --text: #1d2433; --muted: #6b7385;
-    --accent: #3157d5; --accent-soft: #e6ecfc; --ok: #1f9d55; --ok-soft: #e3f6eb;
-    --bad: #d64545; --bad-soft: #fbe7e7; --border: #dde2ec; --radius: 12px;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #141821; --card: #1d2230; --text: #e8ebf2; --muted: #9aa2b5;
-      --accent: #7b9bff; --accent-soft: #263257; --ok: #4cc884; --ok-soft: #1d3a2b;
-      --bad: #ff7b7b; --bad-soft: #452326; --border: #2e3546;
-    }
+    --bg: #fff8ec; --card: #fff; --text: #2d2152; --muted: #7a6f99;
+    --accent: #8b3dff; --accent-soft: #f0e6ff; --ok: #12a150; --ok-soft: #dcfbe8;
+    --bad: #ef3e5c; --bad-soft: #ffe3e8; --border: #eadff7; --radius: 22px;
+    --pink: #ff4fa3; --orange: #ff9a1f; --yellow: #ffd23f; --green: #2ed47a; --blue: #2fa8ff; --purple: #8b3dff;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
-  header { background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 5; }
+  body {
+    margin: 0; font-family: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
+    color: var(--text); line-height: 1.5; font-size: 17px;
+    background: radial-gradient(circle at 10% 20%, #ffe0f0 0, transparent 30%), radial-gradient(circle at 90% 10%, #dff3ff 0, transparent 30%),
+      radial-gradient(circle at 80% 90%, #fff3c4 0, transparent 35%), radial-gradient(circle at 15% 85%, #e2ffe9 0, transparent 30%), var(--bg);
+    background-attachment: fixed; min-height: 100vh;
+  }
+  header { background: linear-gradient(90deg, var(--pink), var(--orange), var(--yellow), var(--green), var(--blue), var(--purple)); position: sticky; top: 0; z-index: 5; box-shadow: 0 4px 14px rgba(139,61,255,.25); }
+  header h1 { color: #fff; font-size: 1.45rem; text-shadow: 0 2px 0 rgba(0,0,0,.18); }
+  nav button { color: #fff !important; font-weight: 700; font-size: 1rem; }
+  nav button.active { background: rgba(255,255,255,.95) !important; color: var(--purple) !important; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
+  .card { box-shadow: 0 6px 0 var(--border), 0 10px 24px rgba(139,61,255,.08); border: 3px solid var(--border) !important; }
+  h2 { color: var(--purple); }
+  .btn { border-radius: 14px !important; font-weight: 700; border-width: 2px !important; box-shadow: 0 4px 0 var(--border); transition: transform .1s; }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--border); }
+  .btn.primary { background: linear-gradient(135deg, var(--pink), var(--purple)) !important; border-color: transparent !important; box-shadow: 0 4px 0 #5b1fb3; font-size: 1.05rem; }
+  #startBtn { font-size: 1.3rem; padding: 14px 30px; }
+  .mode { border-width: 3px !important; border-radius: 18px !important; box-shadow: 0 5px 0 rgba(0,0,0,.08); transition: transform .15s; }
+  .mode:hover { transform: translateY(-3px) rotate(-1deg); }
+  .mode strong { font-size: 1.1rem; }
+  .mode:nth-child(1) { background: #fff0f7; border-color: #ffc2df; }
+  .mode:nth-child(2) { background: #fff6e6; border-color: #ffd699; }
+  .mode:nth-child(3) { background: #e9f6ff; border-color: #a9dcff; }
+  .mode:nth-child(4) { background: #e8fbf0; border-color: #9eecc2; }
+  .mode:nth-child(5) { background: #f3ebff; border-color: #cfb3ff; }
+  .mode.active { border-color: var(--purple) !important; box-shadow: 0 0 0 4px var(--yellow), 0 5px 0 rgba(0,0,0,.08); transform: scale(1.04); }
+  .progress { height: 14px !important; background: #f1eafc !important; }
+  .progress div { background: linear-gradient(90deg, var(--pink), var(--orange), var(--yellow), var(--green), var(--blue)) !important; border-radius: 99px; }
+  .prompt { color: var(--purple); font-size: 2.4rem !important; }
+  .face { border: 3px solid var(--border) !important; background: linear-gradient(135deg, #fff0f7, #e9f6ff) !important; }
+  .face.back { background: linear-gradient(135deg, #fff6c9, #e8fbf0) !important; }
+  .face .word { color: var(--purple); font-size: 2.3rem !important; }
+  .choice { border-width: 3px !important; border-radius: 16px !important; font-weight: 600; box-shadow: 0 4px 0 rgba(0,0,0,.06); }
+  .choices .choice:nth-child(1) { border-color: #ffc2df; } .choices .choice:nth-child(2) { border-color: #ffd699; }
+  .choices .choice:nth-child(3) { border-color: #a9dcff; } .choices .choice:nth-child(4) { border-color: #9eecc2; }
+  .choice.correct { border-color: var(--ok) !important; background: var(--ok-soft); animation: hop .4s; }
+  .choice.wrong { border-color: var(--bad) !important; }
+  .tile { border-width: 3px !important; border-radius: 16px !important; font-weight: 600; }
+  .match .col:first-child .tile { border-color: #ffc2df; } .match .col:last-child .tile { border-color: #a9dcff; }
+  .tile.sel { border-color: var(--purple) !important; background: var(--yellow) !important; }
+  .tile.done { border-color: var(--ok) !important; }
+  .letter { border-width: 3px !important; border-radius: 12px !important; box-shadow: 0 4px 0 rgba(0,0,0,.08); }
+  .letter:nth-child(5n+1) { background: #fff0f7; } .letter:nth-child(5n+2) { background: #fff6e6; } .letter:nth-child(5n+3) { background: #e9f6ff; }
+  .letter:nth-child(5n+4) { background: #e8fbf0; } .letter:nth-child(5n) { background: #f3ebff; }
+  .feedback { font-weight: 700; font-size: 1.1rem; border-radius: 14px !important; }
+  .feedback.ok { animation: hop .4s; }
+  .result .big { font-size: 4rem !important; background: linear-gradient(90deg, var(--pink), var(--orange), var(--purple)); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+  .sterne { font-size: 2.4rem; letter-spacing: 6px; }
+  .stat:nth-child(1) { background: #fff0f7; } .stat:nth-child(2) { background: #fff6e6; } .stat:nth-child(3) { background: #e8fbf0; }
+  .stat:nth-child(4) { background: #e9f6ff; } .stat:nth-child(5) { background: #f3ebff; }
+  .stat b { color: var(--purple); }
+  .bars .bar:nth-child(1) div { background: var(--pink); } .bars .bar:nth-child(2) div { background: var(--orange); }
+  .bars .bar:nth-child(3) div { background: var(--yellow); } .bars .bar:nth-child(4) div { background: var(--blue); }
+  .bars .bar:nth-child(5) div { background: var(--green); }
+  .tag { background: #fff0f7; color: var(--pink); font-weight: 700; }
+  .eule { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .eule .figur { font-size: 3rem; animation: wipp 2.5s ease-in-out infinite; }
+  .eule .blase { background: #fff; border: 3px solid var(--border); border-radius: 18px; padding: 10px 16px; font-weight: 700; position: relative; }
+  .eule .blase::before { content: ''; position: absolute; left: -11px; top: 50%; margin-top: -8px; border: 8px solid transparent; border-right-color: var(--border); border-left: 0; }
+  .konfetti { position: fixed; top: -20px; width: 10px; height: 14px; z-index: 50; pointer-events: none; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+  @keyframes hop { 40% { transform: scale(1.06); } }
+  @keyframes wipp { 50% { transform: rotate(8deg) translateY(-4px); } }
   .wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
   header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
   h1 { font-size: 1.15rem; margin: 0; }
@@ -103,13 +158,18 @@
   .bars .bar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font-size: .8rem; color: var(--muted); }
   .bars .bar div { width: 100%; background: var(--accent); border-radius: 6px 6px 0 0; min-height: 2px; }
   .speak { background: none; border: none; cursor: pointer; font-size: 1.2rem; color: var(--muted); }
+  .pruef { margin-top: 14px; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); }
+  .pruef.warn { border-color: #d9a400; background: rgba(217,164,0,.12); }
+  .pruef.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .pruef ul { margin: 6px 0; padding-left: 20px; }
+  .vs { display: inline-block; margin: 2px 4px 2px 0; }
   kbd { font-size: .75rem; border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; background: var(--bg); }
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
-    <h1>📚 Vokabeltrainer EN ⇄ DE</h1>
+    <h1>🌈 Mein Vokabeltrainer 🇬🇧 ⇄ 🇩🇪</h1>
     <nav>
       <button data-tab="lernen" class="active">Lernen</button>
       <button data-tab="vokabeln">Vokabeln</button>
@@ -122,8 +182,9 @@
   <!-- LERNEN -->
   <section id="lernen" class="active">
     <div id="setup">
+      <div class="eule"><div class="figur">🦉</div><div class="blase" id="euleText">Hallo! Wie willst du heute üben?</div></div>
       <div class="card">
-        <h2>Lernart wählen</h2>
+        <h2>Wie möchtest du lernen?</h2>
         <div class="modes" id="modes">
           <button class="mode active" data-mode="karten"><strong>🃏 Karteikarten</strong><span>Umdrehen und selbst bewerten</span></button>
           <button class="mode" data-mode="auswahl"><strong>✅ Multiple Choice</strong><span>Aus 4 Antworten wählen</span></button>
@@ -150,8 +211,8 @@
           <div>
             <label for="auswahlMenge">Welche Vokabeln</label>
             <select id="auswahlMenge">
-              <option value="faellig">Fällige zuerst (Lernkartei)</option>
-              <option value="schwer">Nur schwierige (Fach 1–2)</option>
+              <option value="faellig">Was heute dran ist</option>
+              <option value="schwer">Nur schwierige Wörter</option>
               <option value="alle">Alle zufällig</option>
             </select>
           </div>
@@ -165,7 +226,7 @@
           </div>
           <div style="display:flex;align-items:flex-end"><span class="muted" id="setupInfo"></span></div>
         </div>
-        <div class="actions"><button class="btn primary" id="startBtn">▶ Runde starten</button></div>
+        <div class="actions"><button class="btn primary" id="startBtn">🚀 Los geht's!</button></div>
       </div>
     </div>
     <div id="quiz" class="card" hidden></div>
@@ -178,8 +239,8 @@
       <form id="vokForm" autocomplete="off">
         <input type="hidden" id="editId">
         <div class="row">
-          <div><label for="fEn">Englisch *</label><input type="text" id="fEn" required></div>
-          <div><label for="fDe">Deutsch * <span class="muted">(mehrere mit ; trennen)</span></label><input type="text" id="fDe" required></div>
+          <div><label for="fEn">Englisch *</label><input type="text" id="fEn" lang="en" spellcheck="true" required></div>
+          <div><label for="fDe">Deutsch * <span class="muted">(mehrere mit ; trennen)</span></label><input type="text" id="fDe" lang="de" spellcheck="true" required></div>
         </div>
         <div class="row" style="margin-top:12px">
           <div><label for="fThema">Thema</label><input type="text" id="fThema" list="themenListe" placeholder="z. B. Alltag"><datalist id="themenListe"></datalist></div>
@@ -187,9 +248,12 @@
         </div>
         <div class="actions">
           <button class="btn primary" type="submit" id="speichernBtn">＋ Hinzufügen</button>
+          <button class="btn" type="button" id="vorschlagBtn">💡 Übersetzung vorschlagen</button>
           <button class="btn" type="button" id="abbrechenBtn" hidden>Abbrechen</button>
+          <label class="muted" style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" id="onlinePruefen" checked> Online prüfen</label>
         </div>
       </form>
+      <div class="pruef" id="pruefBox" hidden></div>
     </div>
 
     <div class="card">
@@ -353,19 +417,130 @@
     $('formTitel').textContent = 'Neue Vokabel'; $('speichernBtn').textContent = '＋ Hinzufügen'; $('abbrechenBtn').hidden = true;
   }
   $('abbrechenBtn').onclick = formLeeren;
-  $('vokForm').onsubmit = e => {
-    e.preventDefault();
-    const en = $('fEn').value.trim(), de = $('fDe').value.trim();
-    if (!en || !de) return;
-    const id = $('editId').value;
-    if (id) {
-      Object.assign(daten.vokabeln.find(x => x.id === id), { en, de, thema: $('fThema').value.trim() || 'Allgemein', bsp: $('fBsp').value.trim() });
-    } else {
-      if (daten.vokabeln.some(v => norm(v.en) === norm(en)) && !confirm(`„${en}“ gibt es schon. Trotzdem hinzufügen?`)) return;
-      daten.vokabeln.push(neu(en, de, $('fThema').value, $('fBsp').value));
+  // ---------- Prüfung neuer Vokabeln ----------
+  // Online-Abgleich über den freien Übersetzungsdienst MyMemory (ohne Anmeldung)
+  const cache = {};
+  async function uebersetzungen(text, von, nach) {
+    const k = von + nach + text.toLowerCase();
+    if (cache[k]) return cache[k];
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000);
+    try {
+      const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${von}|${nach}`, { signal: ctl.signal });
+      const d = await r.json();
+      const liste = [d.responseData && d.responseData.translatedText, ...(d.matches || []).filter(m => m.quality === undefined || +m.quality >= 50).map(m => m.translation)]
+        .filter(s => s && s.length < 60 && !/MYMEMORY|QUERY LENGTH|\?/i.test(s) && !(s.length > 2 && s === s.toUpperCase()) && norm(s) !== norm(text)).map(s => s.trim().replace(/[.,;!]+$/, ''));
+      return cache[k] = [...new Map(liste.map(s => [norm(s), s])).values()].slice(0, 6);
+    } finally { clearTimeout(t); }
+  }
+  // Rechtschreibung: gibt es die Wörter im Wiktionary? Liefert die unbekannten Wörter zurück.
+  async function unbekannteWoerter(text, sprache) {
+    const woerter = [...new Set(norm(text).split(/[ ;\/]+/).filter(w => w.length > 2 && !/^(to|the|der|die|das|sich|etw|jdn|jdm|sb|sth)$/.test(w)))].slice(0, 6);
+    if (!woerter.length) return [];
+    const varianten = w => [w, w[0].toUpperCase() + w.slice(1)];
+    const titel = woerter.flatMap(varianten);
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000);
+    try {
+      const r = await fetch(`https://${sprache}.wiktionary.org/w/api.php?action=query&format=json&origin=*&redirects=1&titles=${encodeURIComponent(titles(titel))}`, { signal: ctl.signal });
+      const d = await r.json();
+      const gefunden = new Set();
+      for (const p of Object.values(d.query.pages || {})) if (!('missing' in p)) gefunden.add(p.title.toLowerCase());
+      for (const x of d.query.normalized || []) if (gefunden.has(x.to.toLowerCase())) gefunden.add(x.from.toLowerCase());
+      for (const x of d.query.redirects || []) if (gefunden.has(x.to.toLowerCase())) gefunden.add(x.from.toLowerCase());
+      return woerter.filter(w => !gefunden.has(w));
+    } finally { clearTimeout(t); }
+  }
+  const titles = l => l.join('|');
+
+  // gleich = richtig (auch als ganzes Wort in einer längeren Wendung); aehnlich = vermutlich Tippfehler
+  const gleich = (a, b) => { a = norm(a); b = norm(b); return a === b || a.split(' ').includes(b) || b.split(' ').includes(a); };
+  const aehnlich = (a, b) => { a = norm(a); b = norm(b); return a.length > 3 && abstand(a, b) <= 2; };
+
+  // liefert { fehler: [...], warnungen: [...], vorschlaege: [...], online: true/false/null }
+  async function pruefeVokabel(en, de, eigeneId, online) {
+    const fehler = [], warnungen = [];
+    const des = de.split(';').map(s => s.trim()).filter(Boolean);
+    if (!en.trim() || !des.length) fehler.push('Englisch und Deutsch müssen ausgefüllt sein.');
+    if (norm(en) && des.some(d => norm(d) === norm(en)) && en.length > 3) warnungen.push('Englisch und Deutsch sind gleich – ist das wirklich die Übersetzung?');
+    if (/[äöüß]/i.test(en)) warnungen.push('Das englische Wort enthält ä, ö, ü oder ß – sind Englisch und Deutsch vertauscht?');
+    if (/\d/.test(en + de)) warnungen.push('Die Eingabe enthält Ziffern.');
+    if (/\s{2,}|^\s|\s$/.test(en) || /[<>{}\[\]]/.test(en + de)) warnungen.push('Ungewöhnliche Leer- oder Sonderzeichen.');
+    const doppelt = daten.vokabeln.find(v => v.id !== eigeneId && norm(v.en) === norm(en));
+    if (doppelt) warnungen.push(`„${doppelt.en}“ gibt es schon (${doppelt.de}).`);
+    let vorschlaege = [], onlineOk = null;
+    if (online && !fehler.length) {
+      try {
+        const [unbekEn, unbekDe] = await Promise.all([unbekannteWoerter(en, 'en').catch(() => []), unbekannteWoerter(des.join(' '), 'de').catch(() => [])]);
+        for (const w of unbekEn) warnungen.push(`Rechtschreibung: „${w}“ steht nicht im englischen Wörterbuch – Tippfehler?`);
+        for (const w of unbekDe) warnungen.push(`Rechtschreibung: „${w}“ steht nicht im deutschen Wörterbuch – Tippfehler?`);
+        vorschlaege = await uebersetzungen(en.trim(), 'en', 'de');
+        // Gegenrichtung: Deutsch → Englisch
+        const zurueck = (await Promise.all(des.slice(0, 2).map(d => uebersetzungen(d, 'de', 'en')))).flat();
+        const enExakt = zurueck.some(v => gleich(v, en));
+        let ok = enExakt || des.some(d => vorschlaege.some(v => gleich(v, d)));
+        const enTipp = !enExakt && zurueck.find(v => aehnlich(v, en));
+        if (ok && enTipp && !unbekEn.length) warnungen.push(`Tippfehler im englischen Wort? Meintest du „${enTipp}“?`);
+        onlineOk = ok;
+        if (!ok) {
+          const tippDe = vorschlaege.find(v => des.some(d => aehnlich(v, d)));
+          const tippEn = zurueck.find(v => aehnlich(v, en));
+          if (tippDe) warnungen.push(`Tippfehler? Meintest du „${tippDe}“?`);
+          else if (tippEn) warnungen.push(`Tippfehler im englischen Wort? Meintest du „${tippEn}“?`);
+          else warnungen.push('Das Wörterbuch kennt diese Übersetzung nicht – bitte nochmal nachschauen.');
+        }
+      } catch (err) { onlineOk = null; }
     }
+    return { fehler, warnungen, vorschlaege, online: onlineOk };
+  }
+
+  function zeigePruefung(p, mitSpeichern) {
+    const box = $('pruefBox');
+    box.hidden = false;
+    box.className = 'pruef ' + (p.fehler.length || p.warnungen.length ? 'warn' : 'ok');
+    let h = '';
+    if (p.fehler.length || p.warnungen.length) h += `<strong>⚠ Bitte prüfen:</strong><ul>${[...p.fehler, ...p.warnungen].map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    else h += '<strong>✔ Sieht gut aus.</strong> ';
+    if (p.online === null && $('onlinePruefen').checked) h += '<div class="muted">Online-Abgleich nicht möglich (offline?) – nur lokal geprüft.</div>';
+    if (p.vorschlaege.length) h += `<div style="margin-top:6px">Wörterbuch schlägt vor: ${p.vorschlaege.map(v =>
+      `<button type="button" class="btn small vs" data-vs="${esc(v)}" title="Übernehmen">${esc(v)}</button>`).join('')}</div>`;
+    if (mitSpeichern && !p.fehler.length) h += `<div class="actions"><button type="button" class="btn primary" id="trotzdemBtn">Trotzdem speichern</button></div>`;
+    box.innerHTML = h;
+  }
+  $('pruefBox').onclick = e => {
+    const vs = e.target.closest('[data-vs]');
+    if (vs) { $('fDe').value = vs.dataset.vs; $('fDe').focus(); $('pruefBox').hidden = true; }
+    if (e.target.id === 'trotzdemBtn') vokabelSpeichern();
+  };
+  ['fEn', 'fDe'].forEach(id => $(id).addEventListener('input', () => { $('pruefBox').hidden = true; }));
+  $('vorschlagBtn').onclick = async () => {
+    const en = $('fEn').value.trim();
+    if (!en) { $('fEn').focus(); return; }
+    const box = $('pruefBox'); box.hidden = false; box.className = 'pruef'; box.textContent = 'Suche Übersetzungen …';
+    try {
+      const v = await uebersetzungen(en, 'en', 'de');
+      zeigePruefung({ fehler: [], warnungen: v.length ? [] : ['Keine Vorschläge gefunden.'], vorschlaege: v, online: true }, false);
+      if (v.length) box.querySelector('strong').textContent = 'Vorschläge – zum Übernehmen anklicken:';
+    } catch (err) { box.className = 'pruef warn'; box.textContent = 'Wörterbuch nicht erreichbar (offline?).'; }
+  };
+
+  function vokabelSpeichern() {
+    const en = $('fEn').value.trim(), de = $('fDe').value.trim(), id = $('editId').value;
+    if (id) Object.assign(daten.vokabeln.find(x => x.id === id), { en, de, thema: $('fThema').value.trim() || 'Allgemein', bsp: $('fBsp').value.trim() });
+    else daten.vokabeln.push(neu(en, de, $('fThema').value, $('fBsp').value));
     const thema = $('fThema').value;
-    speichern(); formLeeren(); $('fThema').value = thema; renderListe(); $('fEn').focus();
+    speichern(); formLeeren(); $('fThema').value = thema; $('pruefBox').hidden = true; renderListe(); $('fEn').focus();
+  }
+  let pruefLaeuft = false;
+  $('vokForm').onsubmit = async e => {
+    e.preventDefault();
+    if (pruefLaeuft) return;
+    const en = $('fEn').value.trim(), de = $('fDe').value.trim();
+    pruefLaeuft = true; $('speichernBtn').disabled = true;
+    const alt = $('speichernBtn').textContent; $('speichernBtn').textContent = '⏳ Prüfe …';
+    try {
+      const p = await pruefeVokabel(en, de, $('editId').value, $('onlinePruefen').checked);
+      if (!p.fehler.length && !p.warnungen.length) vokabelSpeichern();
+      else zeigePruefung(p, true);
+    } finally { pruefLaeuft = false; $('speichernBtn').disabled = false; if ($('speichernBtn').textContent.startsWith('⏳')) $('speichernBtn').textContent = alt; }
   };
   function zeilenEinlesen(text) {
     let n = 0;
@@ -378,10 +553,19 @@
     }
     return n;
   }
-  $('massenBtn').onclick = () => {
+  $('massenBtn').onclick = async () => {
+    const vorher = daten.vokabeln.length;
     const n = zeilenEinlesen($('massen').value);
     speichern(); $('massen').value = ''; renderListe();
-    alert(n ? `${n} Vokabel(n) hinzugefügt.` : 'Keine gültigen Zeilen gefunden.');
+    if (!n) return alert('Keine gültigen Zeilen gefunden.');
+    $('massenBtn').disabled = true; $('massenBtn').textContent = '⏳ Prüfe …';
+    const neue = daten.vokabeln.slice(vorher), auffaellig = [];
+    for (const v of neue) {
+      const p = await pruefeVokabel(v.en, v.de, v.id, $('onlinePruefen').checked);
+      if (p.warnungen.length) auffaellig.push(`• ${v.en} = ${v.de}: ${p.warnungen.join(' ')}${p.vorschlaege.length ? ' (Vorschlag: ' + p.vorschlaege.slice(0, 3).join(', ') + ')' : ''}`);
+    }
+    $('massenBtn').disabled = false; $('massenBtn').textContent = 'Einfügen';
+    alert(`${n} Vokabel(n) hinzugefügt.` + (auffaellig.length ? `\n\nBitte prüfen und ggf. mit ✏️ korrigieren:\n${auffaellig.join('\n')}` : '\nAlle sehen gut aus. ✔'));
   };
   $('exportBtn').onclick = () => {
     const blob = new Blob([JSON.stringify(daten, null, 2)], { type: 'application/json' });
@@ -424,7 +608,10 @@
     renderThemen();
     const jetzt = Date.now();
     const f = daten.vokabeln.filter(v => v.faellig <= jetzt).length;
-    $('setupInfo').textContent = `${daten.vokabeln.length} Vokabeln, davon ${f} heute fällig.`;
+    $('setupInfo').textContent = `${daten.vokabeln.length} Vokabeln, davon ${f} heute dran.`;
+    const g5 = daten.vokabeln.filter(v => v.fach === 5).length;
+    $('euleText').textContent = f ? `Hallo! Heute warten ${f} Wörter auf dich. Los geht's! 🚀`
+      : g5 ? `Wow, alles geübt! Du kannst schon ${g5} Wörter richtig gut. 🌟` : 'Hallo! Wie willst du heute üben?';
   }
   ['auswahlThema', 'auswahlMenge'].forEach(id => $(id).onchange = renderSetup);
 
@@ -460,7 +647,24 @@
       <div class="progress"><div style="width:${runde.i / n * 100}%"></div></div>`;
   }
   function weiter() { runde.i++; runde.i >= runde.karten.length ? ergebnis() : frage(); }
-  function antwortGegeben(ok) { const k = runde.karten[runde.i]; bewerten(k.v, ok); ok ? runde.richtig++ : runde.falsch.push(k.v); }
+  function antwortGegeben(ok) { const k = runde.karten[runde.i]; bewerten(k.v, ok); ok ? runde.richtig++ : runde.falsch.push(k.v); if (ok) konfetti(25); }
+  const FARBEN = ['#ff4fa3', '#ff9a1f', '#ffd23f', '#2ed47a', '#2fa8ff', '#8b3dff'];
+  function konfetti(n) {
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement('div');
+      c.className = 'konfetti';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = FARBEN[i % FARBEN.length];
+      c.style.borderRadius = Math.random() < .5 ? '50%' : '2px';
+      c.style.animationDuration = 1.2 + Math.random() * 1.6 + 's';
+      c.style.animationDelay = Math.random() * .3 + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 3500);
+    }
+  }
+  const zufall = a => a[Math.floor(Math.random() * a.length)];
+  const LOB = ['Super! 🌟', 'Klasse! 🎉', 'Spitze! 🚀', 'Genau richtig! 🦄', 'Wow, toll! 🌈', 'Du bist ein Profi! 🏆', 'Yeah! 🥳'];
+  const TROST = ['Fast! Nicht schlimm 💪', 'Ups! Beim nächsten Mal klappt es 🍀', 'Macht nichts – so lernst du es 🌱'];
 
   function frage() {
     const k = runde.karten[runde.i], q = frageUndAntwort(k), Q = $('quiz');
@@ -555,7 +759,7 @@
   function zeigeFeedback(ok, q, extra) {
     const fb = $('fb');
     fb.className = 'feedback ' + (ok ? 'ok' : 'bad');
-    fb.innerHTML = (ok ? '✔ Richtig! ' : '✘ Leider falsch. ') + `Lösung: <strong>${esc(q.antworten.join(' / '))}</strong>`
+    fb.innerHTML = (ok ? zufall(LOB) + ' ' : zufall(TROST) + '<br>') + `Lösung: <strong>${esc(q.antworten.join(' / '))}</strong>`
       + ` <button class="speak" data-say="${esc(q.antworten[0])}" data-lang="${q.aLang}">🔊</button>` + (extra ? `<br>${esc(extra)}` : '');
     $('wBox').hidden = false; $('weiterBtn').onclick = weiter; $('weiterBtn').focus();
   }
@@ -594,6 +798,7 @@
         l.classList.add('done'); r.classList.add('done'); erledigt++;
         const ok = !fehler.has(kl);
         bewerten(kl.v, ok); ok ? runde.richtig++ : runde.falsch.push(kl.v);
+        if (ok) konfetti(10);
         if (erledigt === g.length) setTimeout(() => { runde.gruppe++; zuordnenGruppe(); }, 500);
       } else {
         fehler.add(kl); fehler.add(kr);
@@ -607,11 +812,13 @@
     const gesamt = runde.richtig + runde.falsch.length;
     const pz = gesamt ? Math.round(runde.richtig / gesamt * 100) : 0;
     daten.runden = (daten.runden || 0) + 1; speichern();
-    const lob = pz === 100 ? 'Perfekt! 🎉' : pz >= 80 ? 'Sehr gut! 💪' : pz >= 50 ? 'Gut gemacht – weiter üben!' : 'Dranbleiben, das wird! 🙂';
+    const lob = pz === 100 ? 'PERFEKT! Alles richtig! 🏆🎉' : pz >= 80 ? 'Sehr gut gemacht! 💪🌟' : pz >= 50 ? 'Gut gemacht – weiter so! 🙂' : 'Üben macht stark – du schaffst das! 🍀';
+    const sterne = pz >= 90 ? 3 : pz >= 60 ? 2 : pz > 0 ? 1 : 0;
+    if (pz >= 60) konfetti(pz === 100 ? 160 : 80);
     const falsch = [...new Set(runde.falsch)];
-    $('quiz').innerHTML = `<div class="result"><div class="big">${pz} %</div><p><strong>${lob}</strong><br>
+    $('quiz').innerHTML = `<div class="result"><div class="sterne">${'⭐'.repeat(sterne)}${'☆'.repeat(3 - sterne)}</div><div class="big">${pz} %</div><p><strong>${lob}</strong><br>
       <span class="muted">${runde.richtig} von ${gesamt} richtig</span></p></div>
-      ${falsch.length ? `<h2>Diese solltest du wiederholen</h2><table>${falsch.map(v => `<tr><td><strong>${esc(v.en)}</strong></td><td>${esc(v.de)}</td></tr>`).join('')}</table>` : ''}
+      ${falsch.length ? `<h2>🔁 Diese Wörter üben wir nochmal</h2><table>${falsch.map(v => `<tr><td><strong>${esc(v.en)}</strong></td><td>${esc(v.de)}</td></tr>`).join('')}</table>` : ''}
       <div class="actions" style="justify-content:center">
         ${falsch.length ? '<button class="btn primary" id="nochmalFalsch">↻ Falsche nochmal</button>' : ''}
         <button class="btn${falsch.length ? '' : ' primary'}" id="neueRunde">Neue Runde</button></div>`;

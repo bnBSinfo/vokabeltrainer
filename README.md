@@ -6,5 +6,7 @@ Läuft direkt im Browser: **https://bnbsinfo.github.io/vokabeltrainer/**
 - Lernarten: Karteikarten, Multiple Choice, Eintippen, Zuordnen, Buchstabensalat
 - Richtung Englisch → Deutsch, Deutsch → Englisch oder gemischt
 - Lernkartei mit 5 Fächern (fällige Vokabeln zuerst), Statistik, Vorlesefunktion
+- Neue Vokabeln werden geprüft: Rechtschreibung (Wiktionary), Übersetzung (MyMemory), Doppelte, vertauschte Sprachen
+- Bunt und kindgerecht: Konfetti, Sterne und eine Eule, die anfeuert
 
 Die Vokabeln werden nur im eigenen Browser gespeichert (localStorage). Zum Sichern oder Übertragen auf ein anderes Gerät: Export/Import.
