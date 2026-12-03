@@ -118,6 +118,11 @@
   #modes .mode { text-align: center; padding: 18px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
   #modes .m-icon { font-size: 2.6rem; line-height: 1; }
   #modes .mode strong { font-size: 1.05rem; }
+  .bonusLeiste { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 20px; background: linear-gradient(90deg, #fff6d6, #ffe3f1); }
+  .bonusLeiste .b-icon { font-size: 2rem; }
+  .bonusLeiste .b-text { flex: 1; min-width: 180px; }
+  .bonusLeiste .b-balken { height: 12px; border-radius: 99px; background: #fff; border: 2px solid var(--yellow); overflow: hidden; margin-top: 6px; }
+  .bonusLeiste .b-balken > div { height: 100%; background: linear-gradient(90deg, var(--yellow), var(--pink)); }
   details.klappe { padding: 0; }
   details.klappe > summary { padding: 14px 20px; cursor: pointer; font-weight: 800; color: var(--purple); list-style: none; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   details.klappe > summary::-webkit-details-marker { display: none; }
@@ -270,6 +275,7 @@
   <section id="lernen" class="active">
     <div id="setup">
       <div class="card figurKarte" id="figurKarte"></div>
+      <div class="card bonusLeiste" id="bonusLeiste"></div>
       <h2 class="abschnitt">Was möchtest du spielen?</h2>
       <div class="modes" id="modes">
         <button class="mode" data-mode="karten" title="Umdrehen und selbst bewerten"><span class="m-icon">🃏</span><strong>Karteikarten</strong></button>
@@ -415,7 +421,7 @@
 <script>
 (() => {
   'use strict';
-  const VERSION = '1.15';
+  const VERSION = '1.16';
   const KEY = 'vokabeltrainer.v1';
   // Wiederholungsabstände pro Fach in Tagen (Fach 1–5)
   const ABSTAND = [0, 0, 1, 3, 7, 14];
@@ -1509,6 +1515,13 @@
     const f = daten.vokabeln.filter(v => v.faellig <= jetzt).length;
     $('setupInfo').textContent = `${daten.vokabeln.length} Vokabeln, davon ${f} heute dran.`;
     renderFigur(f);
+    const z = figur().neuZaehler || 0;
+    $('bonusLeiste').innerHTML = `<span class="b-icon">🎁</span>
+      <div class="b-text"><strong>Bonus: Gib 10 neue Wörter ein und bekomme +30 Punkte!</strong><br>
+        <span class="muted">Schon ${z} von 10 – noch ${10 - z} Wörter.</span>
+        <div class="b-balken"><div style="width:${z * 10}%"></div></div></div>
+      <button class="btn" id="bonusEingeben">✏️ Wörter eingeben</button>`;
+    $('bonusEingeben').onclick = () => { zeigeTab('eingeben'); $('fEn').focus(); };
     renderChallenges();
     const sel = id => $(id).options[$(id).selectedIndex].text;
     $('einstInfo').textContent = `${sel('richtung')} · ${sel('auswahlThema')} · ${$('anzahl').value === '999' ? 'alle' : $('anzahl').value} Wörter`;
