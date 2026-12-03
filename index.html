@@ -415,7 +415,7 @@
 <script>
 (() => {
   'use strict';
-  const VERSION = '1.14';
+  const VERSION = '1.15';
   const KEY = 'vokabeltrainer.v1';
   // Wiederholungsabstände pro Fach in Tagen (Fach 1–5)
   const ABSTAND = [0, 0, 1, 3, 7, 14];
@@ -791,11 +791,12 @@
   function vokabelSpeichern() {
     const en = $('fEn').value.trim(), de = $('fDe').value.trim(), id = $('editId').value;
     if (id) Object.assign(daten.vokabeln.find(x => x.id === id), { en, de, thema: $('fThema').value.trim() || 'Allgemein', bsp: $('fBsp').value.trim() });
-    else { daten.vokabeln.push(neu(en, de, $('fThema').value, $('fBsp').value)); challenge('neu', { n: 1 }); }
+    else { daten.vokabeln.push(neu(en, de, $('fThema').value, $('fBsp').value)); challenge('neu', { n: 1 }); var bonus = neueWoerter(1); }
     const thema = $('fThema').value;
     speichern(); formLeeren(); $('fThema').value = thema; $('pruefBox').hidden = true; renderListe();
     if (id) { zeigeTab('vokabeln'); return; }
-    toast(`🌱 „${en}“ ist jetzt in deiner Sammlung!`); $('fEn').focus();
+    toast(bonus ? `🎉 10 neue Wörter! +${bonus} Punkte für deine Figur!` : `🌱 „${en}“ ist jetzt in deiner Sammlung! (${figur().neuZaehler || 0}/10 bis +30 Punkte)`);
+    if (bonus) konfetti(60); $('fEn').focus();
   }
   let pruefLaeuft = false;
   $('vokForm').onsubmit = async e => {
@@ -825,6 +826,7 @@
     const vorher = daten.vokabeln.length;
     const n = zeilenEinlesen($('massen').value);
     if (n) challenge('neu', { n });
+    const bonus = n ? neueWoerter(n) : 0;
     speichern(); $('massen').value = ''; renderListe();
     if (!n) return alert('Keine gültigen Zeilen gefunden.');
     $('massenBtn').disabled = true; $('massenBtn').textContent = '⏳ Prüfe …';
@@ -834,7 +836,8 @@
       if (p.warnungen.length) auffaellig.push(`• ${v.en} = ${v.de}: ${p.warnungen.join(' ')}${p.vorschlaege.length ? ' (Vorschlag: ' + p.vorschlaege.slice(0, 3).join(', ') + ')' : ''}`);
     }
     $('massenBtn').disabled = false; $('massenBtn').textContent = 'Einfügen';
-    alert(`${n} Vokabel(n) hinzugefügt.` + (auffaellig.length ? `\n\nBitte prüfen und ggf. mit ✏️ korrigieren:\n${auffaellig.join('\n')}` : '\nAlle sehen gut aus. ✔'));
+    if (bonus) konfetti(60);
+    alert(`${n} Vokabel(n) hinzugefügt.` + (bonus ? `\n🎉 Bonus: +${bonus} Punkte für je 10 neue Wörter!` : '') + (auffaellig.length ? `\n\nBitte prüfen und ggf. mit ✏️ korrigieren:\n${auffaellig.join('\n')}` : '\nAlle sehen gut aus. ✔'));
   };
   $('exportBtn').onclick = () => {
     const blob = new Blob([JSON.stringify(daten, null, 2)], { type: 'application/json' });
@@ -1449,6 +1452,15 @@
     const f = figur(), M = $('miniFigur');
     M.classList.toggle('an', an && !!f.farbe);
     if (an && f.farbe) M.innerHTML = figurBild(stufeVon(f.xp), f.farbe, false);
+  }
+  // Je 10 neu hinzugefügte Wörter gibt es 30 Bonuspunkte. Löschen zählt nicht zurück.
+  function neueWoerter(n) {
+    const f = figur();
+    f.neuZaehler = (f.neuZaehler || 0) + n;
+    let bonus = 0;
+    while (f.neuZaehler >= 10) { f.neuZaehler -= 10; bonus += 30; }
+    if (bonus) { punkte(bonus); speichern(); }
+    return bonus;
   }
   function punkte(n) {
     const f = figur(), alt = f.xp;

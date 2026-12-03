@@ -3,6 +3,7 @@
 Läuft direkt im Browser: **https://bnbsinfo.github.io/vokabeltrainer/**
 
 - Reiter „Eingeben“ nur für neue Wörter (Englisch, Deutsch, Thema); im Reiter „Meine Wörter“ Liste, Bearbeiten, Löschen, mehrere auf einmal einfügen, Sichern und Laden (JSON, CSV/Text)
+- Je 10 neu eingegebene Wörter: +30 Bonuspunkte für die Figur (Löschen zählt nicht zurück)
 - Lernarten: Karteikarten, Multiple Choice, Eintippen, Zuordnen, Buchstabensalat
 - Richtung Englisch → Deutsch, Deutsch → Englisch oder gemischt
 - Lernkartei mit 5 Fächern (fällige Vokabeln zuerst), Statistik, Vorlesefunktion
