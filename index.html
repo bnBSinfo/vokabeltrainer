@@ -421,7 +421,7 @@
 <script>
 (() => {
   'use strict';
-  const VERSION = '1.16';
+  const VERSION = '1.17';
   const KEY = 'vokabeltrainer.v1';
   // Wiederholungsabstände pro Fach in Tagen (Fach 1–5)
   const ABSTAND = [0, 0, 1, 3, 7, 14];
@@ -1272,7 +1272,20 @@
   }
   function zufallsTrick(el) { const f = tricksFrei(); if (f.length) trick(el, zufall(f).id); }
 
+  // Bei jedem neuen Besuch schläft die Figur, bis man sie antippt oder ein Spiel startet
+  let wach = false;
+  function aufwecken() {
+    if (wach) return false;
+    wach = true;
+    if (figur().farbe && !$('setup').hidden) {
+      renderFigur(renderFigur.faellig);
+      toast(`☀️ ${figur().name} ist aufgewacht!`);
+      setTimeout(() => { const b = $('figurKarte').querySelector('.bild'); if (b) { b.classList.remove('huepf'); void b.offsetWidth; b.classList.add('huepf'); } }, 400);
+    }
+    return true;
+  }
   function renderFigur(faellig) {
+    renderFigur.faellig = faellig;
     const f = figur(), K = $('figurKarte');
     if (!f.farbe) {
       // Die Wahl (Farbe, Name) wird sofort gespeichert und bleibt bei Neuladen, Reiterwechsel oder einer Runde erhalten
@@ -1295,9 +1308,10 @@
       $('figurOk').onclick = () => { eiBehalten(); konfetti(40); renderFigur(faellig); };
       return;
     }
-    const info = stufenInfo(f.xp), tage = tageOhneUeben(), schlaf = tage >= 2;
+    const info = stufenInfo(f.xp), tage = tageOhneUeben(), schlaf = !wach;
     const anteil = Math.min(100, (f.xp - info.von) / (info.bis - info.von) * 100);
-    const text = schlaf ? `Gähn … ich hab dich vermisst! Lass uns wieder zusammen üben. 😴`
+    const text = schlaf ? `Pssst … ich schlafe noch. 😴 Tippe mich an, um mich zu wecken!`
+      : tage >= 2 ? `Gähn … ich hab dich vermisst! Lass uns wieder zusammen üben. 🥱`
       : faellig ? `Hallo! Heute warten ${faellig} Wörter. Füttere mich mit richtigen Antworten! 🍪`
       : 'Alles geübt – ich bin sooo satt und stark! 💪';
     K.innerHTML = `<div class="bild">${figurBild(info.s, f.farbe, schlaf)}</div><div class="info">
@@ -1313,11 +1327,12 @@
       delete daten.figur; speichern(); renderSetup(); toast('🥚 Ein neues Ei ist da!');
     };
     const bild = K.querySelector('.bild');
-    K.querySelectorAll('[data-trick]').forEach(b => b.onclick = () => trick(bild, b.dataset.trick));
-    bild.onclick = () => info.s < 3 ? (bild.classList.remove('huepf'), void bild.offsetWidth, bild.classList.add('huepf')) : zufallsTrick(bild);
+    K.querySelectorAll('[data-trick]').forEach(b => b.onclick = () => aufwecken() || trick(bild, b.dataset.trick));
+    bild.style.cursor = 'pointer';
+    bild.onclick = () => aufwecken() || (info.s < 3 ? (bild.classList.remove('huepf'), void bild.offsetWidth, bild.classList.add('huepf')) : zufallsTrick(bild));
     // ab und zu von selbst ein Kunststück zeigen
     clearInterval(renderFigur.uhr);
-    renderFigur.uhr = setInterval(() => { if (!$('setup').hidden && document.visibilityState === 'visible' && Math.random() < .5) zufallsTrick($('figurKarte').querySelector('.bild')); }, 7000);
+    renderFigur.uhr = setInterval(() => { if (wach && !$('setup').hidden && document.visibilityState === 'visible' && Math.random() < .5) zufallsTrick($('figurKarte').querySelector('.bild')); }, 7000);
   }
   // Zeigt nach einer Runde, ob die Figur gewachsen ist
   function wachstumsBlock(zusatz) {
@@ -1390,7 +1405,7 @@
 
   // ---------- Blitz-Challenge: 60 Sekunden ----------
   function blitzStart() {
-    eiBehalten();
+    eiBehalten(); wach = true;
     const th = $('auswahlThema').value, l = daten.vokabeln.filter(v => !th || v.thema === th);
     if (l.length < 4 || daten.vokabeln.length < 4) { alert('Für die Blitz-Challenge brauchst du mindestens 4 Wörter (im gewählten Thema).'); return; }
     runde = { modus: 'blitz', liste: l, r: $('richtung').value, score: 0, combo: 0, maxCombo: 0, richtig: 0, falsch: [], karten: [], ende: Date.now() + 60000 };
@@ -1531,7 +1546,7 @@
   // ---------- Lernen: Runde ----------
   let runde = null;
   function starten() {
-    eiBehalten();
+    eiBehalten(); wach = true;
     if (modus === 'blitz') return blitzStart();
     const min = modus === 'zuordnen' ? 3 : modus === 'auswahl' ? 2 : 1;
     // (Kachel-Klick startet direkt)
