@@ -123,6 +123,10 @@
   .bonusLeiste .b-text { flex: 1; min-width: 180px; }
   .bonusLeiste .b-balken { height: 12px; border-radius: 99px; background: #fff; border: 2px solid var(--yellow); overflow: hidden; margin-top: 6px; }
   .bonusLeiste .b-balken > div { height: 100%; background: linear-gradient(90deg, var(--yellow), var(--pink)); }
+  .sicherHinweis { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 20px; background: #fff0e6; border-color: var(--orange) !important; }
+  .sicherHinweis .b-text { flex: 1; min-width: 180px; }
+  .sicherInfo { background: #fff6d6; }
+  .sicherInfo li { margin: 6px 0; }
   details.klappe { padding: 0; }
   details.klappe > summary { padding: 14px 20px; cursor: pointer; font-weight: 800; color: var(--purple); list-style: none; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   details.klappe > summary::-webkit-details-marker { display: none; }
@@ -266,6 +270,7 @@
       <button data-tab="eingeben">✏️ Eingeben</button>
       <button data-tab="vokabeln">📋 Meine Wörter</button>
       <button data-tab="statistik">📊 Statistik</button>
+      <button data-tab="sichern">💾 Sichern</button>
     </nav>
   </div>
 </header>
@@ -274,6 +279,7 @@
   <!-- LERNEN -->
   <section id="lernen" class="active">
     <div id="setup">
+      <div class="card sicherHinweis" id="sicherHinweis" hidden></div>
       <div class="card figurKarte" id="figurKarte"></div>
       <div class="card bonusLeiste" id="bonusLeiste"></div>
       <h2 class="abschnitt">Was möchtest du spielen?</h2>
@@ -375,8 +381,23 @@
       </div>
     </div>
 
+  </section>
+
+  <!-- SICHERN -->
+  <section id="sichern">
+    <div class="card sicherInfo">
+      <h2>⚠️ Wichtig: Gleich am Anfang einrichten!</h2>
+      <p>Deine Wörter, deine Punkte und deine Figur liegen erst einmal nur hier im Browser. Wird der Browser-Verlauf gelöscht oder benutzt du einen anderen Computer, <strong>ist sonst alles weg</strong>.</p>
+      <ol>
+        <li><strong>Ganz am Anfang, nur einmal:</strong> Klicke unten auf „📄 Neue Speicherdatei anlegen“ und speichere die Datei z. B. im Ordner <em>Dokumente</em>.</li>
+        <li><strong>Danach geht alles von selbst:</strong> Jede neue Vokabel und jeder Punkt wird automatisch in die Datei geschrieben.</li>
+        <li><strong>Bei einem neuen Besuch</strong> fragt der Browser manchmal nach – dann einfach „🔗 Wieder verbinden“ klicken und erlauben.</li>
+        <li><strong>Auf einem anderen Computer</strong> holst du alles mit „📂 Speicherdatei öffnen“ zurück.</li>
+      </ol>
+      <p class="muted" style="margin-bottom:0">Das automatische Speichern klappt in Chrome und Edge. In anderen Browsern (z. B. Safari) lädst du ab und zu mit „⬇ Sicherung herunterladen“ eine Sicherung herunter.</p>
+    </div>
     <div class="card" id="dateiKarte">
-      <h2>💾 Sichern und Laden</h2>
+      <h2>💾 Deine Speicherdatei</h2>
       <p class="muted" style="margin-top:0" id="dateiStatus"></p>
       <div class="actions" id="dateiBtns">
         <button class="btn primary" id="dateiNeuBtn">📄 Neue Speicherdatei anlegen</button>
@@ -421,7 +442,7 @@
 <script>
 (() => {
   'use strict';
-  const VERSION = '1.17';
+  const VERSION = '1.18';
   const KEY = 'vokabeltrainer.v1';
   // Wiederholungsabstände pro Fach in Tagen (Fach 1–5)
   const ABSTAND = [0, 0, 1, 3, 7, 14];
@@ -506,6 +527,13 @@
       : 'Lege eine Datei auf deinem Computer an – dann wird jede Änderung automatisch darin gespeichert. Auch der Lernstand.';
     if (datei.fehler) $('dateiStatus').innerHTML += `<br><span style="color:var(--bad)">${esc(datei.fehler)}</span>`;
     $('dateiVerbindenBtn').hidden = !datei.handle || datei.aktiv;
+    const H = $('sicherHinweis');
+    H.hidden = datei.aktiv;
+    H.innerHTML = `<span style="font-size:2rem">💾</span><div class="b-text">${datei.handle
+      ? '<strong>Speichern ist pausiert.</strong><br><span class="muted">Klicke auf „Wieder verbinden“, damit nichts verloren geht.</span>'
+      : '<strong>Wichtig: Richte zuerst deine Speicherdatei ein!</strong><br><span class="muted">Sonst können deine Wörter und deine Figur verloren gehen.</span>'}</div>
+      <button class="btn primary" id="sicherHinweisBtn">${datei.handle ? '🔗 Wieder verbinden' : '💾 Jetzt einrichten'}</button>`;
+    $('sicherHinweisBtn').onclick = () => datei.handle ? $('dateiVerbindenBtn').click() : zeigeTab('sichern');
     $('dateiTrennenBtn').hidden = !datei.handle;
   }
   async function dateiStart() {
