@@ -163,6 +163,12 @@
   .update { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 70; background: var(--purple); color: #fff; border-radius: 18px; padding: 12px 18px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.25); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
   .update button { font: inherit; font-weight: 800; border: none; border-radius: 12px; padding: 8px 14px; background: var(--yellow); color: var(--text); cursor: pointer; }
   .figur3d { position: relative; }
+  /* Weinen bei falscher Antwort */
+  .weint .figur-svg, .weint canvas { animation: schluchzen .45s ease-in-out 4; }
+  @keyframes schluchzen { 0%, 100% { transform: none; } 50% { transform: translateY(3px) scale(1.03, .96); } }
+  .traene { position: absolute; font-size: 1.1rem; pointer-events: none; z-index: 4; animation: traene 1.1s ease-in forwards; }
+  #miniFigur .traene { font-size: .8rem; }
+  @keyframes traene { 0% { opacity: 0; transform: translateY(0) scale(.5); } 20% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: translateY(45px) scale(.8); } }
   .huepf canvas { animation: huepfen .5s; }
   /* Zwei Tiere */
   .figurKarte .zwei { width: 100%; }
@@ -233,7 +239,7 @@
   .progress div { height: 100%; background: var(--accent); transition: width .3s; }
   .quiz-top { display: flex; justify-content: space-between; font-size: .85rem; color: var(--muted); margin-bottom: 8px; }
   .hoerbuehne { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; margin: 10px 0 4px; }
-  .hoerbuehne .bild { width: 150px; }
+  .hoerbuehne .bild { width: 150px; position: relative; }
   .hoerbuehne .blase { font-size: 1.2rem; }
   .prompt { font-size: 2rem; font-weight: 700; text-align: center; margin: 18px 0 6px; word-break: break-word; }
   .hint { text-align: center; color: var(--muted); margin-bottom: 18px; min-height: 1.5em; }
@@ -465,7 +471,7 @@
 <script>
 (() => {
   'use strict';
-  const VERSION = '1.28';
+  const VERSION = '1.29';
   const KEY = 'vokabeltrainer.v1';
   // Wiederholungsabstände pro Fach in Tagen (Fach 1–5)
   const ABSTAND = [0, 0, 1, 3, 7, 14];
@@ -608,9 +614,11 @@
     if (kind) {
       const sp = lang.slice(0, 2), alle = speechSynthesis.getVoices().filter(v => v.lang.replace('_', '-').startsWith(sp));
       const hell = /female|samantha|karen|moira|tessa|serena|fiona|victoria|kate|susan|zira|hazel|libby|sonia|jenny|aria|junior/i;
-      const st = alle.find(v => /junior/i.test(v.name)) || alle.find(v => v.lang.replace('_', '-') === lang && hell.test(v.name)) || alle.find(v => hell.test(v.name)) || alle.find(v => v.lang.replace('_', '-') === lang);
+      // echte Kinderstimmen: „Junior“ (Mac/iPad), „Ana“ (Windows, Edge); sonst eine helle Stimme möglichst hoch
+      const kindV = /junior|\bana\b/i;
+      const st = alle.find(v => kindV.test(v.name)) || alle.find(v => /google.*female/i.test(v.name)) || alle.find(v => v.lang.replace('_', '-') === lang && hell.test(v.name)) || alle.find(v => hell.test(v.name)) || alle.find(v => v.lang.replace('_', '-') === lang);
       if (st) u.voice = st;
-      u.pitch = st && /junior/i.test(st.name) ? 1.2 : 1.8; u.rate = (tempo || 1) * 1.05;
+      u.pitch = st && kindV.test(st.name) ? 1.2 : 2; u.rate = (tempo || 1) * 1.05;
     }
     speechSynthesis.speak(u);
   }
@@ -1025,19 +1033,14 @@
       return `<svg class="figur-svg" viewBox="0 0 200 200" role="img" aria-label="Ei">${o.join('')}</svg>`;
     }
     const st = Math.min(stufe, 10);
+    // 2D-Ersatz bleibt neutral (verrät kein Wesen); die Biene ist ab Stufe 5 gelb wie in 3D
+    if (st >= 5 && wesenVon(farbe).id === 'biene') farbe = '#ffcc1a';
     const r = [0, 0, 0, 42, 46, 50, 54, 58, 62, 64, 66][st], ry = r * .92, cy = 180 - ry, oben = cy - ry;
     const spiegel = inhalt => `${inhalt}<g transform="translate(200,0) scale(-1,1)">${inhalt}</g>`;
-    if (st >= 6) {
-      const w = st >= 8 ? 50 : 28;
-      o.push(`<g class="fluegel">${spiegel(`<path d="M${100 - r * .5} ${cy - ry * .35} Q${100 - r - w} ${oben - w * .4} ${100 - r - w * .7} ${cy + ry * .15} Q${100 - r - w * .2} ${cy - ry * .05} ${100 - r * .5} ${cy + ry * .1} Z" fill="${farbe}" opacity=".55" stroke="${D}" stroke-width="2.5" stroke-linejoin="round"/>`)}</g>`);
-    }
-    if (st >= 7) o.push(`<path d="M${100 + r * .6} ${cy + ry * .6} Q${100 + r + 34} ${cy + ry * .75} ${100 + r + 26} ${cy + ry * .05}" fill="none" stroke="${farbe}" stroke-width="12" stroke-linecap="round"/>
-      <polygon points="${100 + r + 16},${cy + ry * .1} ${100 + r + 26},${cy - ry * .2} ${100 + r + 36},${cy + ry * .1}" fill="#ffd23f" stroke="#e0a800" stroke-width="2"/>`);
     if (st >= 4) o.push(spiegel(`<ellipse cx="${100 - r * .45}" cy="178" rx="15" ry="9" fill="${farbe}" stroke="${D}" stroke-width="2.5"/>`));
     o.push(`<g class="koerper"><ellipse cx="100" cy="${cy}" rx="${r}" ry="${ry}" fill="${farbe}" stroke="${D}" stroke-width="3"/>
       <ellipse cx="100" cy="${cy + ry * .32}" rx="${r * .6}" ry="${ry * .52}" fill="#fff" opacity=".45"/>`);
     if (st >= 4) o.push(spiegel(`<ellipse cx="${100 - r - 2}" cy="${cy + ry * .15}" rx="9" ry="15" transform="rotate(25 ${100 - r - 2} ${cy + ry * .15})" fill="${farbe}" stroke="${D}" stroke-width="2.5"/>`));
-    if (st >= 5) o.push(spiegel(`<path d="M${100 - r * .62} ${oben + ry * .3} L${100 - r * .72} ${oben - 16} L${100 - r * .3} ${oben + ry * .12} Z" fill="#ffd23f" stroke="#e0a800" stroke-width="2.5" stroke-linejoin="round"/>`));
     if (st >= 9) o.push(`<polygon points="78,${oben + 8} 78,${oben - 16} 89,${oben - 4} 100,${oben - 24} 111,${oben - 4} 122,${oben - 16} 122,${oben + 8}" fill="#ffd23f" stroke="#e0a800" stroke-width="2.5" stroke-linejoin="round"/>
       <circle cx="100" cy="${oben - 2}" r="4" fill="#ff4fa3"/>`);
     const ex = r * .36, ey = cy - ry * .22, er = st === 3 ? 15 : 13;
@@ -1300,7 +1303,8 @@
       if (stufe <= 2) fig.rotation.z = stufe === 2 ? Math.sin(t * 6) * .1 * (Math.sin(t * 1.3) > .3 ? 1 : .15) : Math.sin(t * 1.5) * .03;
       const atem = Math.sin(t * 2.2) * .018;
       fig.scale.set(1 + atem, 1 - atem, 1 + atem);
-      if (t > naechstesBlinzeln) { t3.augen.forEach(a => a.scale.y = .12); if (t > naechstesBlinzeln + .13) { t3.augen.forEach(a => a.scale.y = 1); naechstesBlinzeln = t + 2.5 + Math.random() * 3; } }
+      if (behaelter && behaelter.classList.contains('weint')) t3.augen.forEach(a => a.scale.y = .4); // traurig zugekniffene Augen
+      else if (t > naechstesBlinzeln) { t3.augen.forEach(a => a.scale.y = .12); if (t > naechstesBlinzeln + .13) { t3.augen.forEach(a => a.scale.y = 1); naechstesBlinzeln = t + 2.5 + Math.random() * 3; } }
       const flatter = trickName === 'fliegen' ? 16 : 3;
       t3.fluegel.forEach(({ pivot, s }) => { pivot.rotation.y = s * (-.55 + Math.sin(t * flatter) * .35); });
       if (t3.arm) t3.arm.rotation.z = trickName === 'winken' ? .55 + 1.6 + Math.sin(t * 14) * .45 : .55;
@@ -1646,7 +1650,7 @@
         runde.score += runde.combo >= 3 ? 2 : 1; runde.richtig++;
         punkte(3); challenge('richtig');
         if (runde.combo % 5 === 0) { konfetti(30); toast(`🔥 ${runde.combo}er-Combo!`); }
-      } else { btns[i].classList.add('wrong'); runde.combo = 0; runde.falsch.push(v); punkte(-2); }
+      } else { btns[i].classList.add('wrong'); runde.combo = 0; runde.falsch.push(v); punkte(-2); weinen(); }
       setTimeout(() => { if (runde && runde.modus === 'blitz' && !runde.vorbei) blitzFrage(); }, ok ? 350 : 1000);
     };
     btns.forEach((b, i) => b.onclick = () => waehle(i));
@@ -1773,7 +1777,28 @@
     if (modus === 'hoeren') return 'en-de';
     return r === 'mix' ? (Math.random() < .5 ? 'en-de' : 'de-en') : r;
   }
+  // Die Figur weint kurz, wenn eine Antwort falsch ist
+  function weinen() {
+    ['hoerFigur', 'miniFigur'].forEach(id => {
+      const el = $(id); if (!el || getComputedStyle(el).display === 'none') return;
+      el.classList.remove('weint'); void el.offsetWidth; el.classList.add('weint');
+      clearTimeout(el._weint); el._weint = setTimeout(() => el.classList.remove('weint'), 2000);
+      const figuren = el.querySelectorAll('.figur3d');
+      (figuren.length ? figuren : [el]).forEach(f => {
+        const box = f.getBoundingClientRect(), basis = el.getBoundingClientRect();
+        for (let i = 0; i < 6; i++) setTimeout(() => {
+          const t = document.createElement('span'); t.className = 'traene'; t.textContent = '💧';
+          t.style.left = (box.left - basis.left + box.width * (i % 2 ? .62 : .3)) + 'px';
+          t.style.top = (box.top - basis.top + box.height * .42) + 'px';
+          el.appendChild(t); setTimeout(() => t.remove(), 1200);
+        }, i * 280);
+      });
+    });
+    const b = document.querySelector('.hoerbuehne .blase');
+    if (b) b.textContent = zufall(['Buhuu … 😢', 'Oh nein … 😭', 'Schnief … 😢 Nächstes Mal klappt es!']);
+  }
   function bewerten(v, ok, ohnePunkte) {
+    if (!ok) weinen();
     if (ok && ohnePunkte) v.richtig++;
     else if (ok) { v.richtig++; v.fach = Math.min(5, v.fach + 1); }
     else { v.falsch++; v.fach = 1; }
