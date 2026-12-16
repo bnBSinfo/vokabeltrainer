@@ -461,7 +461,7 @@
 <script>
 (() => {
   'use strict';
-  const VERSION = '1.19';
+  const VERSION = '1.20';
   const KEY = 'vokabeltrainer.v1';
   // Wiederholungsabstände pro Fach in Tagen (Fach 1–5)
   const ABSTAND = [0, 0, 1, 3, 7, 14];
@@ -952,13 +952,14 @@
       neu: ['Ich habe eine Federkrone bekommen!', 'Ich habe Flügel bekommen!', 'Ich habe lange Schwanzfedern!', 'Meine Flügel sind riesig!'],
       spezial: { name: '🔥 Feuerflügel', sagt: 'Ich brenne vor Freude! 🔥', effekt: '🔥' } }
   };
+  const FARBNAME = { '#8b3dff': 'Lila', '#ff4fa3': 'Pink', '#2ed47a': 'Grün', '#2fa8ff': 'Blau', '#ff9a1f': 'Orange', '#ff5a4f': 'Rot' };
   const wesenVon = farbe => WESEN[farbe] || WESEN['#8b3dff'];
   // Gewähltes Ei übernehmen (auch automatisch, wenn ohne „Ei behalten“ losgespielt wird)
   function eiBehalten() {
     const f = figur();
     if (f.farbe) return;
     f.farbe = WESEN[f.vorFarbe] ? f.vorFarbe : FIGURFARBEN[0];
-    f.name = (f.vorName || '').trim() || WESEN[f.farbe].kosename;
+    f.name = (f.vorName || '').trim() || 'Knuddel';
     delete f.vorFarbe; delete f.vorName;
     f.gesehen = stufeVon(f.xp); speichern();
   }
@@ -1342,16 +1343,14 @@
       K.innerHTML = `<div class="bild">${figurBild(1, wahl)}</div><div class="info">
         <h2>🥚 Du hast ein Ei gefunden!</h2>
         <p style="margin:6px 0">Wenn du übst, schlüpft daraus ein kleiner Freund – und mit jeder richtigen Antwort wird er größer. Jede Farbe ist ein anderes Wesen!</p>
-        <div class="farbwahl">${FIGURFARBEN.map(c => `<button style="background:${c}" data-farbe="${c}" class="${c === wahl ? 'sel' : ''}" title="${WESEN[c].name}" aria-label="${WESEN[c].name}"></button>`).join('')}</div>
-        <p style="margin:0 0 10px;font-weight:700" id="wesenInfo">Daraus schlüpft: ${WESEN[wahl].emoji} ${WESEN[wahl].ein}</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="figurName" placeholder="Wie soll es heißen? (z. B. ${WESEN[wahl].kosename})" maxlength="20" style="max-width:260px" value="${esc(f.vorName || '')}">
+        <div class="farbwahl">${FIGURFARBEN.map(c => `<button style="background:${c}" data-farbe="${c}" class="${c === wahl ? 'sel' : ''}" title="${FARBNAME[c]}" aria-label="${FARBNAME[c]}"></button>`).join('')}</div>
+        <p style="margin:0 0 10px;font-weight:700" id="wesenInfo">Was wohl daraus schlüpft? 🤔 Das ist eine Überraschung!</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="figurName" placeholder="Wie soll es heißen?" maxlength="20" style="max-width:260px" value="${esc(f.vorName || '')}">
         <button class="btn primary" id="figurOk">Ei behalten 💛</button></div></div>`;
       K.querySelectorAll('.farbwahl [data-farbe]').forEach(b => b.onclick = () => {
         const c = b.dataset.farbe; f.vorFarbe = c; speichern();
         K.querySelectorAll('.farbwahl [data-farbe]').forEach(x => x.classList.toggle('sel', x === b));
         K.querySelector('.bild').innerHTML = figurBild(1, c);
-        $('wesenInfo').textContent = `Daraus schlüpft: ${WESEN[c].emoji} ${WESEN[c].ein}`;
-        $('figurName').placeholder = `Wie soll es heißen? (z. B. ${WESEN[c].kosename})`;
       });
       $('figurName').oninput = () => { f.vorName = $('figurName').value; speichern(); };
       $('figurOk').onclick = () => { eiBehalten(); konfetti(40); renderFigur(faellig); };
@@ -1465,21 +1464,19 @@
       K.innerHTML = `<div class="bild">${figurBild(1, wahl)}</div><div class="info">
         <h2>🐣 Ein Freund für ${esc(f1.name)}!</h2>
         <p style="margin:6px 0">Such dir ein zweites Ei aus. Danach kommen deine Punkte in einen <strong>Punktetopf</strong> – und du entscheidest selbst, welches Tier sie bekommt.</p>
-        <div class="farbwahl">${frei.map(c => `<button style="background:${c}" data-farbe="${c}" class="${c === wahl ? 'sel' : ''}" title="${WESEN[c].name}" aria-label="${WESEN[c].name}"></button>`).join('')}</div>
-        <p style="margin:0 0 10px;font-weight:700" id="wesenInfo">Daraus schlüpft: ${WESEN[wahl].emoji} ${WESEN[wahl].ein}</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="figurName" placeholder="Wie soll es heißen? (z. B. ${WESEN[wahl].kosename})" maxlength="20" style="max-width:260px" value="${esc(f2.vorName || '')}">
+        <div class="farbwahl">${frei.map(c => `<button style="background:${c}" data-farbe="${c}" class="${c === wahl ? 'sel' : ''}" title="${FARBNAME[c]}" aria-label="${FARBNAME[c]}"></button>`).join('')}</div>
+        <p style="margin:0 0 10px;font-weight:700" id="wesenInfo">Was wohl daraus schlüpft? 🤔 Das ist eine Überraschung!</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="figurName" placeholder="Wie soll es heißen?" maxlength="20" style="max-width:260px" value="${esc(f2.vorName || '')}">
         <button class="btn primary" id="figurOk">Ei behalten 💛</button><button class="btn" id="figur2Weg">Doch nicht</button></div></div>`;
       K.querySelectorAll('.farbwahl [data-farbe]').forEach(b => b.onclick = () => {
         const c = b.dataset.farbe; daten.figur2.vorFarbe = c; speichern();
         K.querySelectorAll('.farbwahl [data-farbe]').forEach(x => x.classList.toggle('sel', x === b));
         K.querySelector('.bild').innerHTML = figurBild(1, c);
-        $('wesenInfo').textContent = `Daraus schlüpft: ${WESEN[c].emoji} ${WESEN[c].ein}`;
-        $('figurName').placeholder = `Wie soll es heißen? (z. B. ${WESEN[c].kosename})`;
       });
       $('figurName').oninput = () => { daten.figur2.vorName = $('figurName').value; speichern(); };
       $('figurOk').onclick = () => {
         const g = daten.figur2, c = frei.includes(g.vorFarbe) ? g.vorFarbe : frei[0];
-        g.farbe = c; g.name = (g.vorName || '').trim() || WESEN[c].kosename; g.gesehen = 1;
+        g.farbe = c; g.name = (g.vorName || '').trim() || (daten.figur.name === 'Flocke' ? 'Knuddel' : 'Flocke'); g.gesehen = 1;
         delete g.vorFarbe; delete g.vorName; daten.topf = daten.topf || 0;
         speichern(); konfetti(60); renderFigur(faellig);
         toast('⭐ Ab jetzt landen deine Punkte im Punktetopf – du verteilst sie!');
