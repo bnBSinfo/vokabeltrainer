@@ -163,6 +163,25 @@
   .update { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 70; background: var(--purple); color: #fff; border-radius: 18px; padding: 12px 18px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.25); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
   .update button { font: inherit; font-weight: 800; border: none; border-radius: 12px; padding: 8px 14px; background: var(--yellow); color: var(--text); cursor: pointer; }
   .figur3d { position: relative; }
+  .huepf canvas { animation: huepfen .5s; }
+  /* Zwei Tiere */
+  .figurKarte .zwei { width: 100%; }
+  .zwei .topf { background: linear-gradient(90deg, #fff6d6, #ffe3f1); border: 3px solid var(--yellow); border-radius: 16px; padding: 8px 14px; font-weight: 700; text-align: center; margin-bottom: 10px; }
+  .zwei .topf strong { font-size: 1.3rem; color: var(--orange); }
+  .zwei .buehne { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; position: relative; }
+  .zwei .tier { flex: 1; min-width: 200px; max-width: 320px; text-align: center; }
+  .zwei .tier .bild { width: 150px; margin: 0 auto; transition: transform .5s; }
+  .zwei .tier h3 { margin: 4px 0 0; font-size: 1.2rem; }
+  .zwei .tier[data-nr="1"] .bild.zu { transform: translateX(55px); }
+  .zwei .tier[data-nr="2"] .bild.zu { transform: translateX(-55px); }
+  .zwei .geben { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+  .zwei .geben button { font: inherit; font-size: .9rem; font-weight: 800; padding: 6px 12px; border-radius: 99px; border: 2px solid var(--orange); background: var(--yellow); color: var(--text); cursor: pointer; }
+  .zwei .geben button:hover { transform: scale(1.08); }
+  .zwei #zweiBlase { margin-top: 12px; text-align: center; }
+  .zwei-knoepfe { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+  .zwei .buehne > .effekt { left: 50%; top: 30%; transform: translateX(-50%); font-size: 2.6rem; animation: stern 1.4s ease-out forwards; }
+  #miniFigur.an.zwei { display: flex; width: 180px; }
+  #miniFigur.zwei > div { flex: 1; }
   .figur3d canvas { display: block; width: 100%; height: auto; touch-action: pan-y; cursor: grab; }
   #miniFigur .figur3d canvas { cursor: default; }
   .figur3d .zzz { position: absolute; right: 8%; top: 4%; font-size: 1.6rem; animation: wipp 2.5s ease-in-out infinite; pointer-events: none; }
@@ -442,7 +461,7 @@
 <script>
 (() => {
   'use strict';
-  const VERSION = '1.18';
+  const VERSION = '1.19';
   const KEY = 'vokabeltrainer.v1';
   // Wiederholungsabstände pro Fach in Tagen (Fach 1–5)
   const ABSTAND = [0, 0, 1, 3, 7, 14];
@@ -1020,8 +1039,8 @@
   }
 
   // ---------- 3D-Figur mit three.js (2D-Figur bleibt als Ersatz, z. B. ohne Internet) ----------
-  function figurBild(stufe, farbe, schlaf) {
-    return `<div class="figur3d" data-stufe="${stufe}" data-farbe="${farbe}" data-schlaf="${schlaf ? 1 : ''}">${figurSVG(stufe, farbe, schlaf)}</div>`;
+  function figurBild(stufe, farbe, schlaf, blick) {
+    return `<div class="figur3d" data-stufe="${stufe}" data-farbe="${farbe}" data-schlaf="${schlaf ? 1 : ''}" data-blick="${blick || ''}">${figurSVG(stufe, farbe, schlaf)}</div>`;
   }
   function alle3DAufbauen() {
     if (!window.THREE) return;
@@ -1238,6 +1257,8 @@
     // Animation: atmen, umschauen, blinzeln, Flügel, Kunststücke
     const uhr = new T.Clock(); let weg = 0, trickName = '', trickStart = 0, naechstesBlinzeln = 2 + Math.random() * 3;
     const behaelter = el.parentElement;
+    // zwei Tiere schauen einander an
+    const basis = el.dataset.blick === 'rechts' ? .8 : el.dataset.blick === 'links' ? -.8 : .35, schwenk = el.dataset.blick ? .25 : .45;
     function frame() {
       if (!canvas.isConnected) {
         if (++weg > 20) { renderer.dispose(); scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); renderer.forceContextLoss(); return; }
@@ -1256,7 +1277,7 @@
       const weich = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
       fig.rotation.set(0, 0, 0);
       // leicht schräg (Dreiviertel-Ansicht), damit man auch Mähne, Stacheln und Schwänze sieht
-      fig.rotation.y = .35 + dreh + (zieht ? 0 : Math.sin(t * .5) * .45);
+      fig.rotation.y = basis + dreh + (zieht ? 0 : Math.sin(t * .5) * schwenk);
       if (trickName === 'tanzen') fig.rotation.y += weich(p) * Math.PI * 2;
       if (trickName === 'purzelbaum') fig.rotation.x = -weich(Math.min(1, Math.max(0, (p - .15) / .6))) * Math.PI * 2;
       if (stufe <= 2) fig.rotation.z = stufe === 2 ? Math.sin(t * 6) * .1 * (Math.sin(t * 1.3) > .3 ? 1 : .15) : Math.sin(t * 1.5) * .03;
@@ -1307,7 +1328,7 @@
     wach = true;
     if (figur().farbe && !$('setup').hidden) {
       renderFigur(renderFigur.faellig);
-      toast(`☀️ ${figur().name} ist aufgewacht!`);
+      toast(zweiTiere() ? `☀️ ${figur().name} und ${daten.figur2.name} sind aufgewacht!` : `☀️ ${figur().name} ist aufgewacht!`);
       setTimeout(() => { const b = $('figurKarte').querySelector('.bild'); if (b) { b.classList.remove('huepf'); void b.offsetWidth; b.classList.add('huepf'); } }, 400);
     }
     return true;
@@ -1336,6 +1357,7 @@
       $('figurOk').onclick = () => { eiBehalten(); konfetti(40); renderFigur(faellig); };
       return;
     }
+    if (daten.figur2) return renderZwei(faellig);
     const info = stufenInfo(f.xp), tage = tageOhneUeben(), schlaf = !wach;
     const anteil = Math.min(100, (f.xp - info.von) / (info.bis - info.von) * 100);
     const text = schlaf ? `Pssst … ich schlafe noch. 😴 Tippe mich an, um mich zu wecken!`
@@ -1349,7 +1371,9 @@
       <div class="muted">⭐ ${f.xp} Punkte – noch ${info.bis - f.xp} bis: ${esc(info.neu)}</div>
       <div class="tricks">${info.s < 3 ? '<span class="muted">🥚 Wenn ich geschlüpft bin, lerne ich Kunststücke!</span>' : trickListe().map(t => t.ab <= info.s
         ? `<button data-trick="${t.id}">${t.name}</button>` : `<button disabled title="Lerne ich ab Stufe ${t.ab}">🔒 Stufe ${t.ab}</button>`).join('')}</div>
-      <button class="btn small" id="figurReset" style="margin-top:12px">🥚 Figur zurücksetzen</button></div>`;
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn small primary" id="zweitesBtn">🐣 Zweites Tier holen</button>
+      <button class="btn small" id="figurReset">🥚 Figur zurücksetzen</button></div></div>`;
+    $('zweitesBtn').onclick = () => { daten.figur2 = { skala: 2, xp: 0, gesehen: 1 }; speichern(); renderFigur(faellig); };
     $('figurReset').onclick = () => {
       if (!confirm(`${f.name} wirklich zurücksetzen?\n\nDu bekommst ein neues Ei und wählst Farbe und Namen neu. Alle Punkte (${f.xp} ⭐) und Kunststücke gehen verloren. Deine Vokabeln bleiben erhalten.`)) return;
       delete daten.figur; speichern(); renderSetup(); toast('🥚 Ein neues Ei ist da!');
@@ -1362,10 +1386,148 @@
     clearInterval(renderFigur.uhr);
     renderFigur.uhr = setInterval(() => { if (wach && !$('setup').hidden && document.visibilityState === 'visible' && Math.random() < .5) zufallsTrick($('figurKarte').querySelector('.bild')); }, 7000);
   }
+
+  // ---------- Zwei Tiere: Punktetopf, frei verteilen, zusammen spielen ----------
+  const zweiTiere = () => !!(figur().farbe && daten.figur2 && daten.figur2.farbe);
+  // Führt fn so aus, als wäre Tier 2 die Figur (damit Stufen, Wesen und Kunststücke für Tier 2 gelten)
+  function als2(fn) { const alt = daten.figur; daten.figur = daten.figur2; try { return fn(); } finally { daten.figur2 = daten.figur; daten.figur = alt; } }
+  const mitTier = (nr, fn) => nr === 2 ? als2(fn) : fn();
+  function punkteInTopf(n) {
+    const f = figur(), alt = daten.topf || 0;
+    daten.topf = Math.max(0, alt + n);
+    const diff = daten.topf - alt;
+    if (f.tag !== heute()) {
+      const gestern = heute(new Date(Date.now() - TAG));
+      f.serie = f.tag === gestern ? f.serie + 1 : 1; f.tag = heute();
+    }
+    if (!runde || !diff) return;
+    const p = document.createElement('div'); p.className = 'plus' + (diff < 0 ? ' minus' : ''); p.textContent = (diff < 0 ? '−' : '+') + Math.abs(diff);
+    document.body.appendChild(p); setTimeout(() => p.remove(), 1000);
+    if (diff > 0) { const M = $('miniFigur'); M.classList.remove('huepf'); void M.offsetWidth; M.classList.add('huepf'); }
+  }
+  const tierBild = nr => document.querySelector(`#figurKarte .tier[data-nr="${nr}"] .bild`);
+  const tierName = nr => mitTier(nr, () => figur().name);
+  function hopsen(el) { if (!el) return; el.classList.remove('huepf'); void el.offsetWidth; el.classList.add('huepf'); }
+  function sagen(text) { const b = $('zweiBlase'); if (b) b.textContent = text; }
+  // Kunststück, wenn das Tier es schon kann – sonst ein anderes oder ein Hüpfer
+  function machen(nr, wunsch) {
+    const el = tierBild(nr); if (!el) return;
+    const ids = mitTier(nr, tricksFrei).map(t => t.id);
+    const id = ids.includes(wunsch) ? wunsch : ids.length ? zufall(ids) : '';
+    if (id) mitTier(nr, () => trick(el, id)); else hopsen(el);
+  }
+  function mitteEffekt(txt) {
+    const B = document.querySelector('#figurKarte .buehne'); if (!B) return;
+    const e = document.createElement('span'); e.className = 'effekt'; e.textContent = txt; B.appendChild(e); setTimeout(() => e.remove(), 1500);
+  }
+  function zueinander(ms = 1300) {
+    [1, 2].forEach(nr => tierBild(nr) && tierBild(nr).classList.add('zu'));
+    setTimeout(() => [1, 2].forEach(nr => tierBild(nr) && tierBild(nr).classList.remove('zu')), ms);
+  }
+  const SZENEN = [
+    (a, b, A, B) => { sagen(`${A}: Komm, wir tanzen zusammen! 💃`); machen(a, 'tanzen'); setTimeout(() => machen(b, 'tanzen'), 500); },
+    (a, b, A, B) => { sagen(`${A}: Gib mir fünf! ✋`); zueinander(); setTimeout(() => { mitteEffekt('✋'); sagen(`${B}: Klatsch! ✋ Wir sind ein Team!`); }, 500); },
+    (a, b, A, B) => { sagen(`${A}: Wer kann höher springen?`); machen(a, 'springen'); setTimeout(() => { sagen(`${B}: Ich! Guck mal! 🦘`); machen(b, 'springen'); }, 1300); },
+    (a, b, A, B) => { sagen(`${A} und ${B} kuscheln. 💕`); zueinander(1800); setTimeout(() => mitteEffekt('💕'), 500); },
+    (a, b, A, B) => { machen(a, ''); setTimeout(() => { sagen(`${B}: Wow, ${A}! Das will ich auch können! 🤩`); hopsen(tierBild(b)); }, 900); },
+    (a, b, A, B) => { sagen(`${A}: Fang mich doch! 😄`); [0, 350, 700, 1050].forEach((ms, i) => setTimeout(() => hopsen(tierBild(i % 2 ? b : a)), ms)); },
+    (a, b, A, B) => { sagen(`${A}: Ich hab Hunger! 🍪 ${B}: Dann lass uns Wörter üben!`); hopsen(tierBild(a)); setTimeout(() => hopsen(tierBild(b)), 300); }
+  ];
+  function szene(a) {
+    if (!zweiTiere()) return;
+    a = a || (Math.random() < .5 ? 1 : 2); const b = 3 - a;
+    zufall(SZENEN)(a, b, tierName(a), tierName(b));
+  }
+  function verteilen(nr, n) {
+    n = Math.min(n, daten.topf || 0); if (n <= 0) return;
+    daten.topf -= n;
+    const r = mitTier(nr, () => {
+      const f = figur(); f.xp += n;
+      const s = stufeVon(f.xp); if (s <= f.gesehen) return null;
+      f.gesehen = s;
+      return { s, name: f.name, stufe: stufenInfo(f.xp).name, neu: s <= 10 ? stufeNeu(s) : 'Noch ein Level stärker!', t: trickListe().find(x => x.ab === s) };
+    });
+    speichern(); renderFigur(renderFigur.faellig);
+    if (r) {
+      konfetti(120); toast(`🎉 ${r.name} ist gewachsen! Stufe ${r.s}: ${r.stufe}`);
+      sagen(`${r.name}: ${r.neu}${r.t ? ` Neues Kunststück: ${r.t.name}!` : ''} ${tierName(3 - nr)}: Juhu! 🎉`);
+      setTimeout(() => { if (r.t) machen(nr, r.t.id); else hopsen(tierBild(nr)); hopsen(tierBild(3 - nr)); }, 500);
+    } else {
+      sagen(`${tierName(nr)}: Mmmh, danke für ${n} Punkte! 😋`);
+      hopsen(tierBild(nr));
+    }
+  }
+  function renderZwei(faellig) {
+    const K = $('figurKarte'), f1 = figur(), f2 = als2(figur);
+    if (!f2.farbe) {
+      const frei = FIGURFARBEN.filter(c => c !== f1.farbe);
+      const wahl = frei.includes(f2.vorFarbe) ? f2.vorFarbe : frei[0];
+      K.innerHTML = `<div class="bild">${figurBild(1, wahl)}</div><div class="info">
+        <h2>🐣 Ein Freund für ${esc(f1.name)}!</h2>
+        <p style="margin:6px 0">Such dir ein zweites Ei aus. Danach kommen deine Punkte in einen <strong>Punktetopf</strong> – und du entscheidest selbst, welches Tier sie bekommt.</p>
+        <div class="farbwahl">${frei.map(c => `<button style="background:${c}" data-farbe="${c}" class="${c === wahl ? 'sel' : ''}" title="${WESEN[c].name}" aria-label="${WESEN[c].name}"></button>`).join('')}</div>
+        <p style="margin:0 0 10px;font-weight:700" id="wesenInfo">Daraus schlüpft: ${WESEN[wahl].emoji} ${WESEN[wahl].ein}</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="figurName" placeholder="Wie soll es heißen? (z. B. ${WESEN[wahl].kosename})" maxlength="20" style="max-width:260px" value="${esc(f2.vorName || '')}">
+        <button class="btn primary" id="figurOk">Ei behalten 💛</button><button class="btn" id="figur2Weg">Doch nicht</button></div></div>`;
+      K.querySelectorAll('.farbwahl [data-farbe]').forEach(b => b.onclick = () => {
+        const c = b.dataset.farbe; daten.figur2.vorFarbe = c; speichern();
+        K.querySelectorAll('.farbwahl [data-farbe]').forEach(x => x.classList.toggle('sel', x === b));
+        K.querySelector('.bild').innerHTML = figurBild(1, c);
+        $('wesenInfo').textContent = `Daraus schlüpft: ${WESEN[c].emoji} ${WESEN[c].ein}`;
+        $('figurName').placeholder = `Wie soll es heißen? (z. B. ${WESEN[c].kosename})`;
+      });
+      $('figurName').oninput = () => { daten.figur2.vorName = $('figurName').value; speichern(); };
+      $('figurOk').onclick = () => {
+        const g = daten.figur2, c = frei.includes(g.vorFarbe) ? g.vorFarbe : frei[0];
+        g.farbe = c; g.name = (g.vorName || '').trim() || WESEN[c].kosename; g.gesehen = 1;
+        delete g.vorFarbe; delete g.vorName; daten.topf = daten.topf || 0;
+        speichern(); konfetti(60); renderFigur(faellig);
+        toast('⭐ Ab jetzt landen deine Punkte im Punktetopf – du verteilst sie!');
+      };
+      $('figur2Weg').onclick = () => { delete daten.figur2; speichern(); renderFigur(faellig); };
+      return;
+    }
+    const schlaf = !wach, topf = daten.topf || 0;
+    const karte = (f, nr) => mitTier(nr, () => {
+      const info = stufenInfo(f.xp), anteil = Math.min(100, (f.xp - info.von) / (info.bis - info.von) * 100);
+      const geben = topf ? [10, 50, 100].filter(x => x < topf).map(x => `<button data-geben="${nr}" data-n="${x}">+${x}</button>`).join('') + `<button data-geben="${nr}" data-n="${topf}">Alle ${topf} ⭐</button>` : '';
+      return `<div class="tier" data-nr="${nr}"><div class="bild">${figurBild(info.s, f.farbe, schlaf, nr === 1 ? 'rechts' : 'links')}</div>
+        <h3>${esc(f.name)}</h3><div class="stufe">Stufe ${info.s}: ${esc(info.name)}</div>
+        <div class="xpbar"><div style="width:${anteil}%"></div></div>
+        <div class="muted">⭐ ${f.xp} – noch ${info.bis - f.xp} bis: ${esc(info.neu || 'nächste Stufe')}</div>
+        <div class="geben">${geben}</div></div>`;
+    });
+    const tage = tageOhneUeben();
+    const text = schlaf ? 'Pssst … wir schlafen noch. 😴 Tippe uns an, um uns zu wecken!'
+      : tage >= 2 ? `${f1.name}: Gähn … wir haben dich vermisst! ${f2.name}: Lass uns üben! 🥱`
+      : faellig ? `${f1.name}: Heute warten ${faellig} Wörter! ${f2.name}: Jede richtige Antwort kommt in den Topf! 🍪`
+      : `${f1.name} und ${f2.name}: Alles geübt – wir sind sooo stark! 💪`;
+    K.innerHTML = `<div class="zwei">
+      <div class="topf">⭐ <strong>${topf}</strong> Punkte im Punktetopf – ${topf ? 'gib sie dem Tier, das du füttern möchtest!' : 'übe, dann füllt sich der Topf!'}</div>
+      <div class="buehne">${karte(f1, 1)}${karte(f2, 2)}</div>
+      <div class="blase" id="zweiBlase">${esc(text)}</div>
+      <div class="zwei-knoepfe"><button class="btn small primary" id="zusammenBtn">🎉 Zusammen spielen</button>
+        <button class="btn small" id="figurReset">🥚 ${esc(f1.name)} zurücksetzen</button>
+        <button class="btn small" id="figur2Reset">🥚 ${esc(f2.name)} zurücksetzen</button></div></div>`;
+    K.querySelectorAll('[data-geben]').forEach(b => b.onclick = () => { aufwecken(); verteilen(+b.dataset.geben, +b.dataset.n); });
+    [1, 2].forEach(nr => { const el = tierBild(nr); el.style.cursor = 'pointer'; el.onclick = () => aufwecken() || szene(nr); });
+    $('zusammenBtn').onclick = () => aufwecken() || szene();
+    $('figurReset').onclick = () => {
+      if (!confirm(`${f1.name} wirklich zurücksetzen?\n\nDu bekommst ein neues Ei. ${f1.name}s Punkte (${f1.xp} ⭐) gehen verloren. ${f2.name}, der Punktetopf und deine Vokabeln bleiben.`)) return;
+      daten.figur = { tag: f1.tag, serie: f1.serie, neuZaehler: f1.neuZaehler, skala: 2 }; speichern(); renderSetup(); toast('🥚 Ein neues Ei ist da!');
+    };
+    $('figur2Reset').onclick = () => {
+      if (!confirm(`${f2.name} wirklich zurücksetzen?\n\n${f2.name}s Punkte (${f2.xp} ⭐) gehen verloren. Der Punktetopf geht an ${f1.name}. Deine Vokabeln bleiben.`)) return;
+      const f = figur(); f.xp += daten.topf || 0; daten.topf = 0; delete daten.figur2; speichern(); renderSetup(); toast(`👋 ${f2.name} ist zurück ins Ei gehüpft.`);
+    };
+    clearInterval(renderFigur.uhr);
+    renderFigur.uhr = setInterval(() => { if (wach && !$('setup').hidden && document.visibilityState === 'visible' && Math.random() < .6) szene(); }, 7000);
+  }
   // Zeigt nach einer Runde, ob die Figur gewachsen ist
   function wachstumsBlock(zusatz) {
     const f = figur();
     if (!f.farbe) return '';
+    if (zweiTiere()) return `<p class="muted" style="text-align:center">⭐ Im Punktetopf liegen jetzt <strong>${daten.topf || 0} Punkte</strong>${zusatz}. Verteile sie auf der Startseite an ${esc(f.name)} und ${esc(daten.figur2.name)}!</p>`;
     const neueStufe = stufeVon(f.xp), info = stufenInfo(f.xp);
     if (neueStufe > f.gesehen) {
       f.gesehen = neueStufe; speichern(); setTimeout(() => konfetti(140), 300);
@@ -1498,9 +1660,10 @@
   }
 
   function miniFigur(an) {
-    const f = figur(), M = $('miniFigur');
+    const f = figur(), M = $('miniFigur'), zwei = zweiTiere();
     M.classList.toggle('an', an && !!f.farbe);
-    if (an && f.farbe) M.innerHTML = figurBild(stufeVon(f.xp), f.farbe, false);
+    M.classList.toggle('zwei', zwei);
+    if (an && f.farbe) M.innerHTML = figurBild(stufeVon(f.xp), f.farbe, false, zwei ? 'rechts' : '') + (zwei ? figurBild(stufeVon(daten.figur2.xp), daten.figur2.farbe, false, 'links') : '');
   }
   // Je 10 neu hinzugefügte Wörter gibt es 30 Bonuspunkte. Löschen zählt nicht zurück.
   function neueWoerter(n) {
@@ -1512,6 +1675,7 @@
     return bonus;
   }
   function punkte(n) {
+    if (zweiTiere()) return punkteInTopf(n);
     const f = figur(), alt = f.xp;
     // Abzug bei Fehlern – aber nie unter den Anfang der aktuellen Stufe, damit die Figur nicht schrumpft
     f.xp = n < 0 ? Math.max(stufenInfo(alt).von, alt + n) : alt + n;

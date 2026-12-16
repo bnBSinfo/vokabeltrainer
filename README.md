@@ -5,6 +5,7 @@ Läuft direkt im Browser: **https://bnbsinfo.github.io/vokabeltrainer/**
 - Reiter „Eingeben“ nur für neue Wörter (Englisch, Deutsch, Thema); im Reiter „Meine Wörter“ Liste, Bearbeiten, Löschen, mehrere auf einmal einfügen
 - Reiter „Sichern“: erklärt, dass die Speicherdatei gleich am Anfang angelegt werden muss; Sichern und Laden (JSON, CSV/Text). Solange keine Speicherdatei verbunden ist, erinnert ein Hinweis auf der Startseite daran
 - Je 10 neu eingegebene Wörter: +30 Bonuspunkte für die Figur (Löschen zählt nicht zurück); die Startseite zeigt den Fortschritt
+- Zweites Tier: „🐣 Zweites Tier holen“ – danach landen alle Punkte im Punktetopf und werden frei an die beiden Tiere verteilt (+10, +50, +100, alle). Die Tiere schauen sich an und spielen zusammen (tanzen, abklatschen, kuscheln, Fangen …)
 - Bei jedem neuen Besuch schläft die Figur; antippen oder ein Spiel starten weckt sie auf
 - Lernarten: Karteikarten, Multiple Choice, Eintippen, Zuordnen, Buchstabensalat
 - Richtung Englisch → Deutsch, Deutsch → Englisch oder gemischt
