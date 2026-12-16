@@ -461,7 +461,7 @@
 <script>
 (() => {
   'use strict';
-  const VERSION = '1.23';
+  const VERSION = '1.24';
   const KEY = 'vokabeltrainer.v1';
   // Wiederholungsabstände pro Fach in Tagen (Fach 1–5)
   const ABSTAND = [0, 0, 1, 3, 7, 14];
@@ -1751,11 +1751,13 @@
     $('setup').hidden = true; $('quiz').hidden = false; miniFigur(true);
     modus === 'zuordnen' ? zuordnenStart() : frage();
   };
-  function bewerten(v, ok) {
-    if (ok) { v.richtig++; v.fach = Math.min(5, v.fach + 1); }
+  // ohnePunkte: richtig, aber mit zu vielen Tipps – keine Punkte, das Wort bleibt im selben Fach
+  function bewerten(v, ok, ohnePunkte) {
+    if (ok && ohnePunkte) v.richtig++;
+    else if (ok) { v.richtig++; v.fach = Math.min(5, v.fach + 1); }
     else { v.falsch++; v.fach = 1; }
-    punkte(ok ? 10 : -5);
-    if (ok) challenge('richtig');
+    if (!(ok && ohnePunkte)) punkte(ok ? 10 : -5);
+    if (ok && !ohnePunkte) challenge('richtig');
     v.faellig = Date.now() + ABSTAND[v.fach] * TAG;
     speichern();
   }
@@ -1771,7 +1773,7 @@
       <div class="progress"><div style="width:${runde.i / n * 100}%"></div></div>`;
   }
   function weiter() { runde.i++; runde.i >= runde.karten.length ? ergebnis() : frage(); }
-  function antwortGegeben(ok) { const k = runde.karten[runde.i]; bewerten(k.v, ok); ok ? runde.richtig++ : runde.falsch.push(k.v); if (ok) konfetti(25); }
+  function antwortGegeben(ok, ohnePunkte) { const k = runde.karten[runde.i]; bewerten(k.v, ok, ohnePunkte); ok ? runde.richtig++ : runde.falsch.push(k.v); if (ok) konfetti(25); }
   const FARBEN = ['#ff4fa3', '#ff9a1f', '#ffd23f', '#2ed47a', '#2fa8ff', '#8b3dff'];
   function konfetti(n) {
     for (let i = 0; i < n; i++) {
@@ -1840,18 +1842,19 @@
         <div class="feedback" id="fb"></div><div class="actions" style="justify-content:center" id="wBox" hidden><button class="btn primary" id="weiterBtn">Weiter ↵</button></div>`;
       let tipps = 0;
       $('tIn').focus();
-      $('tippBtn').onclick = () => { tipps++; const a = q.antworten[0]; $('tIn').value = a.slice(0, tipps); $('tIn').focus(); };
+      $('tippBtn').onclick = () => { tipps++; const a = q.antworten[0]; $('tIn').value = a.slice(0, tipps); $('tIn').focus();
+        $('tippBtn').textContent = tipps === 1 ? '💡 Noch ein Tipp (dann 0 Punkte)' : '💡 Tipp (0 Punkte)'; };
       $('tForm').onsubmit = e => {
         e.preventDefault();
         if ($('tIn').disabled) return;
         const r = pruefe($('tIn').value, q.antworten);
         $('tIn').disabled = true; Q.querySelector('#tForm .actions').hidden = true;
-        antwortGegeben(r !== 'falsch');
+        antwortGegeben(r !== 'falsch', tipps >= 2);
         const ohneArtikel = x => x.trim().replace(/^(der|die|das|ein|eine) /i, '');
         const treffer = q.antworten.find(l => norm(l) === norm($('tIn').value));
         const grossHinweis = treffer && /^[A-ZÄÖÜ]/.test(ohneArtikel(treffer)) && /^[a-zäöü]/.test(ohneArtikel($('tIn').value))
           ? `Tipp: „${ohneArtikel(treffer)}“ schreibt man groß – es ist ein Nomen.` : '';
-        zeigeFeedback(r !== 'falsch', q, r === 'fast' ? 'Fast richtig – achte auf die Schreibweise!' : grossHinweis);
+        zeigeFeedback(r !== 'falsch', q, [r === 'fast' ? 'Fast richtig – achte auf die Schreibweise!' : grossHinweis, r !== 'falsch' && tipps >= 2 ? '💡 Mit 2 Tipps gibt es dafür keine Punkte.' : ''].filter(Boolean).join(' '));
       };
       runde.taste = e => { if (e.key === 'Enter' && !$('wBox').hidden) { e.preventDefault(); weiter(); } };
     }
