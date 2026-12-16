@@ -471,7 +471,7 @@
 <script>
 (() => {
   'use strict';
-  const VERSION = '1.29';
+  const VERSION = '1.30';
   const KEY = 'vokabeltrainer.v1';
   // Wiederholungsabstände pro Fach in Tagen (Fach 1–5)
   const ABSTAND = [0, 0, 1, 3, 7, 14];
@@ -983,17 +983,21 @@
     f.farbe = WESEN[f.vorFarbe] ? f.vorFarbe : FIGURFARBEN[0];
     f.name = (f.vorName || '').trim() || 'Knuddel';
     delete f.vorFarbe; delete f.vorName;
-    f.gesehen = stufeVon(f.xp); speichern();
+    f.gesehen = stufeVon(f.xp); f.enthuellt = false; speichern();
   }
   const wesen = () => wesenVon(figur().farbe);
   // Bis Stufe 4 bleibt geheim, was für ein Wesen es ist – erst auf Stufe 5 gibt es die Überraschung
-  function stufeName(st, w = wesen()) { return st <= 4 ? STUFEN[st - 1].name : w.namen[Math.min(st, 10) - 3]; }
-  function stufeNeu(st, w = wesen()) { return st === 5 ? `Überraschung – ich bin ${w.ein}! ${w.emoji} ${w.neu[0]}` : st >= 6 && st <= 8 ? w.neu[st - 5] : STUFEN[Math.min(st, 10) - 1].neu; }
+  // geheim: neues Tier unter Stufe 5, das sein Wesen noch nicht gezeigt hat
+  const geheim = st => st < 5 && !figur().enthuellt;
+  function stufeName(st, w = wesen()) { return st <= 2 || geheim(st) ? STUFEN[st - 1].name : w.namen[Math.min(st, 10) - 3]; }
+  function stufeNeu(st, w = wesen()) { return st === 5 && !figur().enthuellt ? `Überraschung – ich bin ${w.ein}! ${w.emoji} ${w.neu[0]}` : st >= 6 && st <= 8 ? w.neu[st - 5] : STUFEN[Math.min(st, 10) - 1].neu; }
   const NACH10 = 1500; // Punkte pro Level nach Stufe 10
   function figur() {
     const std = { name: '', farbe: '', xp: 0, tag: '', serie: 0, gesehen: 1 };
     daten.figur = daten.figur || {};
     for (const k in std) if (!(k in daten.figur)) daten.figur[k] = std[k];
+    // Tiere, die vor der Geheim-Regel schon geschlüpft waren, behalten ihr Aussehen; ab Stufe 5 gilt es als enthüllt
+    if (!('enthuellt' in daten.figur)) daten.figur.enthuellt = !!daten.figur.farbe && stufeVon(daten.figur.xp) >= 3;
     const f = daten.figur;
     // Level sind seit v1.11 schwerer: alte Punkte so umrechnen, dass die Figur ihre Stufe behält
     if (f.skala !== 2) {
@@ -1015,14 +1019,14 @@
   }
   function stufenInfo(xp) {
     const s = stufeVon(xp);
-    if (s < 10) return { s, name: stufeName(s), von: STUFEN[s - 1].xp, bis: STUFEN[s].xp, neu: s + 1 === 5 ? 'Überraschung – dann siehst du, was ich bin! 🎁' : stufeNeu(s + 1) };
+    if (s < 10) return { s, name: stufeName(s), von: STUFEN[s - 1].xp, bis: STUFEN[s].xp, neu: s + 1 === 5 && !figur().enthuellt ? 'Überraschung – dann siehst du, was ich bin! 🎁' : stufeNeu(s + 1) };
     const von = STUFEN[9].xp + (s - 10) * NACH10;
     return { s, name: stufeName(10), von, bis: von + NACH10, neu: `Level ${s + 1}!` };
   }
   const heute = (d = new Date()) => d.toISOString().slice(0, 10);
   function tageOhneUeben() { const f = figur(); return f.tag ? Math.round((new Date(heute()) - new Date(f.tag)) / TAG) : 0; }
 
-  function figurSVG(stufe, farbe, schlaf) {
+  function figurSVG(stufe, farbe, schlaf, offen) {
     const D = '#2d2152', o = [];
     o.push('<ellipse cx="100" cy="186" rx="52" ry="8" fill="rgba(0,0,0,.08)"/>');
     if (stufe <= 2) {
@@ -1034,7 +1038,7 @@
     }
     const st = Math.min(stufe, 10);
     // 2D-Ersatz bleibt neutral (verrät kein Wesen); die Biene ist ab Stufe 5 gelb wie in 3D
-    if (st >= 5 && wesenVon(farbe).id === 'biene') farbe = '#ffcc1a';
+    if ((st >= 5 || offen) && wesenVon(farbe).id === 'biene') farbe = '#ffcc1a';
     const r = [0, 0, 0, 42, 46, 50, 54, 58, 62, 64, 66][st], ry = r * .92, cy = 180 - ry, oben = cy - ry;
     const spiegel = inhalt => `${inhalt}<g transform="translate(200,0) scale(-1,1)">${inhalt}</g>`;
     if (st >= 4) o.push(spiegel(`<ellipse cx="${100 - r * .45}" cy="178" rx="15" ry="9" fill="${farbe}" stroke="${D}" stroke-width="2.5"/>`));
@@ -1060,8 +1064,11 @@
   }
 
   // ---------- 3D-Figur mit three.js (2D-Figur bleibt als Ersatz, z. B. ohne Internet) ----------
+  // offen: das Wesen darf man sehen (ab Stufe 5 oder schon enthüllt)
+  const istOffen = (stufe, farbe) => stufe >= 5 || [daten.figur, daten.figur2].some(f => f && f.farbe === farbe && f.enthuellt);
   function figurBild(stufe, farbe, schlaf, blick) {
-    return `<div class="figur3d" data-stufe="${stufe}" data-farbe="${farbe}" data-schlaf="${schlaf ? 1 : ''}" data-blick="${blick || ''}">${figurSVG(stufe, farbe, schlaf)}</div>`;
+    const offen = istOffen(stufe, farbe);
+    return `<div class="figur3d" data-stufe="${stufe}" data-farbe="${farbe}" data-schlaf="${schlaf ? 1 : ''}" data-blick="${blick || ''}" data-offen="${offen ? 1 : ''}">${figurSVG(stufe, farbe, schlaf, offen)}</div>`;
   }
   function alle3DAufbauen() {
     if (!window.THREE) return;
@@ -1073,9 +1080,9 @@
   function baue3D(el) {
     const T = window.THREE;
     el.classList.add('ist3d');
-    const stufe = Math.min(+el.dataset.stufe || 1, 10), schlaf = !!el.dataset.schlaf, art = wesenVon(el.dataset.farbe).id;
+    const stufe = Math.min(+el.dataset.stufe || 1, 10), offen = stufe >= 5 || !!el.dataset.offen, schlaf = !!el.dataset.schlaf, art = wesenVon(el.dataset.farbe).id;
     // Die Biene ist klassisch gelb-schwarz, nur ihr Ei hat rosa Punkte
-    const eiFarbe = new T.Color(el.dataset.farbe), farbe = art === 'biene' && stufe >= 5 ? new T.Color(0xffcc1a) : eiFarbe, hell = farbe.clone().lerp(new T.Color(0xffffff), .55);
+    const eiFarbe = new T.Color(el.dataset.farbe), farbe = art === 'biene' && offen ? new T.Color(0xffcc1a) : eiFarbe, hell = farbe.clone().lerp(new T.Color(0xffffff), .55);
     const px = Math.max(el.clientWidth, 96);
     const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -1153,7 +1160,7 @@
       });
       const kegel = (rad, h, m, x, y, z) => { const k = new T.Mesh(new T.ConeGeometry(rad, h, 24), m); k.position.set(x, y, z); fig.add(k); return k; };
       // Mund (Phönix: Schnabel)
-      if (art === 'phoenix' && stufe >= 5) { const sn = kegel(r * .11, r * .3, mat(0xffc21f, { roughness: .3 }), 0, ey - r * .24, r * .98); sn.rotation.x = Math.PI / 2; }
+      if (art === 'phoenix' && offen) { const sn = kegel(r * .11, r * .3, mat(0xffc21f, { roughness: .3 }), 0, ey - r * .24, r * .98); sn.rotation.x = Math.PI / 2; }
       else if (schlaf) fig.add(kugel(r * .07, dunkel, 0, ey - r * .4, r * .87, 1, .8, .5));
       else { const m = new T.Mesh(new T.TorusGeometry(r * .15, .04, 10, 28, Math.PI), mat(0xd6336c)); m.rotation.z = Math.PI; m.position.set(0, ey - r * .3, r * .88); m.rotation.x = -.25; fig.add(m); }
       if (stufe >= 4) [-1, 1].forEach(s => {
@@ -1188,7 +1195,7 @@
           kegel(r * .15, r * .32, gold, r * .95, by + r * .14, -r * 1.3);
         }
       }
-      if (art === 'biene' && stufe >= 5) {
+      if (art === 'biene' && offen) {
         // dunkle Streifen hinten und an den Seiten (vorne bleibt der helle Bauch frei)
         const streifen = mat(0x231a12, { roughness: .6 });
         [[1.66, 1.86], [2.06, 2.26], [2.46, 2.66]].forEach(([t0, t1]) => {
@@ -1285,7 +1292,7 @@
       } else weg = 0;
       if (verloren) {
         // 3D nicht mehr möglich → 2D-Figur anzeigen
-        canvas.insertAdjacentHTML('afterend', figurSVG(stufe, el.dataset.farbe, schlaf)); canvas.remove(); renderer.dispose(); return;
+        canvas.insertAdjacentHTML('afterend', figurSVG(stufe, el.dataset.farbe, schlaf, offen)); canvas.remove(); renderer.dispose(); return;
       }
       requestAnimationFrame(frame);
       if (document.hidden) return;
@@ -1376,6 +1383,7 @@
       $('figurOk').onclick = () => { figur().vorName = $('figurName').value; eiBehalten(); konfetti(40); renderFigur(faellig); };
       return;
     }
+    if (stufeVon(f.xp) >= 5) f.enthuellt = true;
     if (daten.figur2) return renderZwei(faellig);
     const info = stufenInfo(f.xp), tage = tageOhneUeben(), schlaf = !wach;
     const anteil = Math.min(100, (f.xp - info.von) / (info.bis - info.von) * 100);
@@ -1392,7 +1400,7 @@
         ? `<button data-trick="${t.id}">${t.name}</button>` : `<button disabled title="Lerne ich ab Stufe ${t.ab}">🔒 Stufe ${t.ab}</button>`).join('')}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn small primary" id="zweitesBtn">🐣 Zweites Tier holen</button>
       <button class="btn small" id="figurReset">🥚 Figur zurücksetzen</button></div></div>`;
-    $('zweitesBtn').onclick = () => { daten.figur2 = { skala: 2, xp: 0, gesehen: 1 }; speichern(); renderFigur(faellig); };
+    $('zweitesBtn').onclick = () => { daten.figur2 = { skala: 2, xp: 0, gesehen: 1, enthuellt: false }; speichern(); renderFigur(faellig); };
     $('figurReset').onclick = () => {
       if (!confirm(`${f.name} wirklich zurücksetzen?\n\nDu bekommst ein neues Ei und wählst Farbe und Namen neu. Alle Punkte (${f.xp} ⭐) und Kunststücke gehen verloren. Deine Vokabeln bleiben erhalten.`)) return;
       delete daten.figur; speichern(); renderSetup(); toast('🥚 Ein neues Ei ist da!');
@@ -1478,6 +1486,7 @@
   }
   function renderZwei(faellig) {
     const K = $('figurKarte'), f1 = figur(), f2 = als2(figur);
+    if (stufeVon(f2.xp) >= 5) f2.enthuellt = true;
     if (!f2.farbe) {
       const frei = FIGURFARBEN.filter(c => c !== f1.farbe);
       const wahl = frei.includes(f2.vorFarbe) ? f2.vorFarbe : frei[0];
