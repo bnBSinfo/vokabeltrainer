@@ -461,7 +461,7 @@
 <script>
 (() => {
   'use strict';
-  const VERSION = '1.20';
+  const VERSION = '1.21';
   const KEY = 'vokabeltrainer.v1';
   // Wiederholungsabstände pro Fach in Tagen (Fach 1–5)
   const ABSTAND = [0, 0, 1, 3, 7, 14];
@@ -968,7 +968,9 @@
   function stufeNeu(st, w = wesen()) { return st >= 5 && st <= 8 ? w.neu[st - 5] : STUFEN[Math.min(st, 10) - 1].neu; }
   const NACH10 = 1500; // Punkte pro Level nach Stufe 10
   function figur() {
-    daten.figur = Object.assign({ name: '', farbe: '', xp: 0, tag: '', serie: 0, gesehen: 1 }, daten.figur);
+    const std = { name: '', farbe: '', xp: 0, tag: '', serie: 0, gesehen: 1 };
+    daten.figur = daten.figur || {};
+    for (const k in std) if (!(k in daten.figur)) daten.figur[k] = std[k];
     const f = daten.figur;
     // Level sind seit v1.11 schwerer: alte Punkte so umrechnen, dass die Figur ihre Stufe behält
     if (f.skala !== 2) {
@@ -1353,7 +1355,7 @@
         K.querySelector('.bild').innerHTML = figurBild(1, c);
       });
       $('figurName').oninput = () => { f.vorName = $('figurName').value; speichern(); };
-      $('figurOk').onclick = () => { eiBehalten(); konfetti(40); renderFigur(faellig); };
+      $('figurOk').onclick = () => { figur().vorName = $('figurName').value; eiBehalten(); konfetti(40); renderFigur(faellig); };
       return;
     }
     if (daten.figur2) return renderZwei(faellig);
@@ -1475,6 +1477,7 @@
       });
       $('figurName').oninput = () => { daten.figur2.vorName = $('figurName').value; speichern(); };
       $('figurOk').onclick = () => {
+        daten.figur2.vorName = $('figurName').value;
         const g = daten.figur2, c = frei.includes(g.vorFarbe) ? g.vorFarbe : frei[0];
         g.farbe = c; g.name = (g.vorName || '').trim() || (daten.figur.name === 'Flocke' ? 'Knuddel' : 'Flocke'); g.gesehen = 1;
         delete g.vorFarbe; delete g.vorName; daten.topf = daten.topf || 0;
