@@ -461,7 +461,7 @@
 <script>
 (() => {
   'use strict';
-  const VERSION = '1.21';
+  const VERSION = '1.22';
   const KEY = 'vokabeltrainer.v1';
   // Wiederholungsabstände pro Fach in Tagen (Fach 1–5)
   const ABSTAND = [0, 0, 1, 3, 7, 14];
@@ -931,10 +931,10 @@
       namen: ['Baby-Drache', 'Kleiner Drache', 'Mutiger Drache', 'Flatter-Drache', 'Drachen-Kind', 'Flug-Drache', 'Drachen-König', 'Glitzer-Drache'],
       neu: ['Ich habe Hörner bekommen!', 'Ich habe kleine Flügel bekommen!', 'Ich habe einen Schwanz bekommen!', 'Meine Flügel sind riesig geworden!'],
       spezial: { name: '🔥 Feuer spucken', sagt: 'Ein echter Drache! 🔥', effekt: '🔥' } },
-    '#ff4fa3': { id: 'einhorn', name: 'Einhorn', kosename: 'Glitzi', ein: 'ein Einhorn', emoji: '🦄',
-      namen: ['Baby-Einhorn', 'Kleines Einhorn', 'Einhorn-Fohlen', 'Regenbogen-Fohlen', 'Einhorn', 'Flügel-Einhorn', 'Einhorn-König', 'Glitzer-Einhorn'],
-      neu: ['Ich habe ein Horn bekommen!', 'Ich habe eine Regenbogen-Mähne!', 'Ich habe einen Regenbogen-Schweif!', 'Ich habe Flügel bekommen!'],
-      spezial: { name: '💖 Herzen zaubern', sagt: 'Ich hab dich lieb! 💖', effekt: '💖' } },
+    '#ff4fa3': { id: 'biene', name: 'Biene', kosename: 'Summi', ein: 'eine Biene', emoji: '🐝',
+      namen: ['Baby-Biene', 'Kleine Biene', 'Fühler-Biene', 'Flatter-Biene', 'Summ-Biene', 'Flug-Biene', 'Bienen-Königin', 'Glitzer-Biene'],
+      neu: ['Ich habe Fühler bekommen!', 'Ich habe Flügel bekommen – summ, summ!', 'Ich habe einen kleinen Stachel bekommen!', 'Meine Flügel sind riesig und glitzern!'],
+      spezial: { name: '🍯 Honig-Regen', sagt: 'Summ, summ – Honig für dich! 🍯', effekt: '🍯' } },
     '#2ed47a': { id: 'dino', name: 'Dino', kosename: 'Dino', ein: 'ein Dino', emoji: '🦖',
       namen: ['Baby-Dino', 'Kleiner Dino', 'Stachel-Dino', 'Großer Stachel-Dino', 'Dino', 'Riesen-Dino', 'Dino-König', 'Glitzer-Dino'],
       neu: ['Ich habe Rückenstacheln bekommen!', 'Meine Stacheln sind gewachsen!', 'Ich habe einen starken Schwanz!', 'Ich habe noch mehr Stacheln!'],
@@ -1169,22 +1169,20 @@
           kegel(r * .15, r * .32, gold, r * .95, by + r * .14, -r * 1.3);
         }
       }
-      if (art === 'einhorn') {
-        if (stufe >= 5) {
-          [-1, 1].forEach(s => { const o = kegel(r * .15, r * .35, koerperMat, s * r * .52, by + r * .86, -r * .12); o.rotation.z = -s * .4; });
-          const th = .35, hc = new T.Vector3(0, by + r * 1.12, r * .26), hl = r * .62;
-          const horn = kegel(r * .11, hl, mat(0xfff3c4, { metalness: .3, roughness: .25, emissive: 0x3a2a00 }), hc.x, hc.y, hc.z); horn.rotation.x = th;
-          [-.18, -.02, .14].forEach(d => {
-            const ring = new T.Mesh(new T.TorusGeometry(r * .11 * (hl / 2 - d * r) / hl + r * .01, r * .018, 8, 20), gold);
-            ring.position.set(0, hc.y + d * r * Math.cos(th), hc.z + d * r * Math.sin(th)); ring.rotation.x = th - Math.PI / 2; fig.add(ring);
-          });
-        }
-        if (stufe >= 6) for (let i = 0; i < 6; i++) { const p = ruecken(.15 + i * .28).multiplyScalar(1); fig.add(kugel(r * .18, mat(REGENBOGEN[i]), p.x, p.y, p.z * 1.03)); }
-        if (stufe >= 7) [0, 1, 2].forEach(j => {
-          const g = gruppe((j - 1) * r * .14, by - r * .4, -r * .85, -1.0, (j - 1) * .35);
-          g.add(kugel(r * .13, mat(REGENBOGEN[j * 2]), 0, r * .4, 0, 1, 2.6, 1));
+      if (art === 'biene') {
+        // dunkle Streifen hinten und an den Seiten (vorne bleibt der helle Bauch frei)
+        const streifen = mat(0x2b1d3a, { roughness: .6 });
+        [[1.62, 1.8], [2.0, 2.2], [2.42, 2.62]].forEach(([t0, t1]) => {
+          const band = new T.Mesh(new T.SphereGeometry(r * 1.035, 64, 8, Math.PI * .8, Math.PI * 1.4, t0, t1 - t0), streifen);
+          band.position.y = by; band.scale.set(1, .95, .95); fig.add(band);
         });
-        if (stufe >= 8) fluegel(.85, durchsichtig(0xffffff, { opacity: .92 }));
+        if (stufe >= 5) [-1, 1].forEach(s => {
+          const k = new T.CatmullRomCurve3([new T.Vector3(s * r * .22, by + r * .85, 0), new T.Vector3(s * r * .32, by + r * 1.2, r * .05), new T.Vector3(s * r * .5, by + r * 1.38, r * .12)]);
+          fig.add(new T.Mesh(new T.TubeGeometry(k, 20, r * .035, 8), streifen));
+          fig.add(kugel(r * .1, streifen, s * r * .5, by + r * 1.38, r * .12));
+        });
+        if (stufe >= 6) fluegel(stufe >= 8 ? 1.15 : .65, durchsichtig(0xe3f4ff, { opacity: .6, emissive: stufe >= 8 ? 0x203040 : 0x000000 }));
+        if (stufe >= 7) { const st = kegel(r * .1, r * .35, streifen, 0, by - r * .35, -r * 1.0); st.rotation.x = -Math.PI / 2 - .4; }
       }
       if (art === 'dino' && stufe >= 5) {
         const n = stufe >= 8 ? 7 : stufe >= 6 ? 5 : 3, gr = stufe >= 6 ? 1.4 : 1, sm = mat(stufe >= 6 ? 0xffd23f : 0xff9a1f);
