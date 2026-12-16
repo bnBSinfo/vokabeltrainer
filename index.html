@@ -232,6 +232,9 @@
   .progress { height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; margin-bottom: 16px; }
   .progress div { height: 100%; background: var(--accent); transition: width .3s; }
   .quiz-top { display: flex; justify-content: space-between; font-size: .85rem; color: var(--muted); margin-bottom: 8px; }
+  .hoerbuehne { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; margin: 10px 0 4px; }
+  .hoerbuehne .bild { width: 150px; }
+  .hoerbuehne .blase { font-size: 1.2rem; }
   .prompt { font-size: 2rem; font-weight: 700; text-align: center; margin: 18px 0 6px; word-break: break-word; }
   .hint { text-align: center; color: var(--muted); margin-bottom: 18px; min-height: 1.5em; }
   .flash { perspective: 1000px; height: 220px; cursor: pointer; margin-bottom: 16px; }
@@ -306,6 +309,7 @@
         <button class="mode" data-mode="karten" title="Umdrehen und selbst bewerten"><span class="m-icon">🃏</span><strong>Karteikarten</strong></button>
         <button class="mode" data-mode="auswahl" title="Aus 4 Antworten wählen"><span class="m-icon">✅</span><strong>Richtige wählen</strong></button>
         <button class="mode" data-mode="tippen" title="Übersetzung schreiben"><span class="m-icon">⌨️</span><strong>Eintippen</strong></button>
+        <button class="mode" data-mode="hoeren" title="Deine Figur sagt ein englisches Wort – du schreibst es auf Deutsch"><span class="m-icon">👂</span><strong>Hören</strong></button>
         <button class="mode" data-mode="zuordnen" title="Paare verbinden"><span class="m-icon">🔗</span><strong>Zuordnen</strong></button>
         <button class="mode" data-mode="buchstaben" title="Wort aus Buchstaben bauen"><span class="m-icon">🔤</span><strong>Buchstabensalat</strong></button>
         <button class="mode" data-mode="blitz" title="60 Sekunden – knackst du deinen Rekord?"><span class="m-icon">⏱</span><strong>Blitz-Challenge</strong></button>
@@ -461,7 +465,7 @@
 <script>
 (() => {
   'use strict';
-  const VERSION = '1.26';
+  const VERSION = '1.27';
   const KEY = 'vokabeltrainer.v1';
   // Wiederholungsabstände pro Fach in Tagen (Fach 1–5)
   const ABSTAND = [0, 0, 1, 3, 7, 14];
@@ -595,10 +599,10 @@
     return 'falsch';
   }
 
-  function sprechen(text, lang) {
+  function sprechen(text, lang, tempo) {
     if (!('speechSynthesis' in window)) return;
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text); u.lang = lang; speechSynthesis.speak(u);
+    const u = new SpeechSynthesisUtterance(text); u.lang = lang; if (tempo) u.rate = tempo; speechSynthesis.speak(u);
   }
 
   // ---------- Navigation ----------
@@ -1539,7 +1543,7 @@
   }
 
   // ---------- Tages-Challenges ----------
-  const CH_MODI = { karten: 'Karteikarten', auswahl: 'Multiple Choice', tippen: 'Eintippen', zuordnen: 'Zuordnen', buchstaben: 'Buchstabensalat' };
+  const CH_MODI = { karten: 'Karteikarten', auswahl: 'Multiple Choice', tippen: 'Eintippen', hoeren: 'Hören', zuordnen: 'Zuordnen', buchstaben: 'Buchstabensalat' };
   function tagesChallenges() {
     const t = heute();
     if (daten.tages && daten.tages.tag === t) return daten.tages;
@@ -1756,6 +1760,7 @@
   // Buchstabensalat: immer abwechselnd ein deutsches und ein englisches Wort bauen
   function richtungFuer(modus, r, i) {
     if (modus === 'buchstaben') return i % 2 ? 'en-de' : 'de-en';
+    if (modus === 'hoeren') return 'en-de';
     return r === 'mix' ? (Math.random() < .5 ? 'en-de' : 'de-en') : r;
   }
   function bewerten(v, ok, ohnePunkte) {
@@ -1840,14 +1845,27 @@
       btns.forEach((b, i) => b.onclick = () => waehle(i));
       runde.taste = e => { if (e.key >= '1' && e.key <= '4') waehle(+e.key - 1); if (e.key === 'Enter' && !$('wBox').hidden) weiter(); };
     }
-    if (runde.modus === 'tippen') {
-      Q.innerHTML = kopf() + `<div class="prompt">${esc(q.frage)} ${speakQ}</div><p class="hint">Schreib die Übersetzung auf ${q.aName}.</p>
+    const hoeren = runde.modus === 'hoeren';
+    if (runde.modus === 'tippen' || hoeren) {
+      // Hören: die Figur sagt das englische Wort, man schreibt es auf Deutsch
+      const nr = hoeren && zweiTiere() && runde.i % 2 ? 2 : 1, ft = mitTier(nr, figur);
+      const oben = !hoeren ? `<div class="prompt">${esc(q.frage)} ${speakQ}</div><p class="hint">Schreib die Übersetzung auf ${q.aName}.</p>`
+        : `<div class="hoerbuehne"><div class="bild" id="hoerFigur">${ft.farbe ? figurBild(stufeVon(ft.xp), ft.farbe, false) : '<div style="font-size:5rem;text-align:center">🦜</div>'}</div>
+          <div><div class="blase">${ft.farbe ? esc(ft.name) + ': ' : ''}Hör gut zu! 👂</div>
+          <div class="actions" style="justify-content:center;margin-top:10px"><button class="btn" type="button" id="nochmalBtn">🔊 Nochmal</button><button class="btn" type="button" id="langsamBtn">🐢 Langsam</button></div></div></div>
+          <p class="hint">Welches Wort hast du gehört? Schreib es auf Deutsch.</p>`;
+      Q.innerHTML = kopf() + oben + `
         <form id="tForm"><input type="text" class="type-in" id="tIn" autocomplete="off" autocapitalize="off" spellcheck="false">
         <div class="actions" style="justify-content:center"><button class="btn" type="button" id="tippBtn">💡 Tipp</button>
         <button class="btn primary" type="submit">Prüfen ↵</button></div></form>
         <div class="feedback" id="fb"></div><div class="actions" style="justify-content:center" id="wBox" hidden><button class="btn primary" id="weiterBtn">Weiter ↵</button></div>`;
       let tipps = 0;
       $('tIn').focus();
+      if (hoeren) {
+        const sag = tempo => { sprechen(q.frage, 'en-GB', tempo); const b = $('hoerFigur'); if (b) { b.classList.remove('huepf'); void b.offsetWidth; b.classList.add('huepf'); } $('tIn').focus(); };
+        $('nochmalBtn').onclick = () => sag(); $('langsamBtn').onclick = () => sag(.6);
+        setTimeout(() => sag(), 400);
+      }
       $('tippBtn').onclick = () => { tipps++; const a = q.antworten[0]; $('tIn').value = a.slice(0, tipps); $('tIn').focus();
         $('tippBtn').textContent = tipps === 1 ? '💡 Noch ein Tipp (dann 0 Punkte)' : '💡 Tipp (0 Punkte)'; };
       $('tForm').onsubmit = e => {
@@ -1860,7 +1878,7 @@
         const treffer = q.antworten.find(l => norm(l) === norm($('tIn').value));
         const grossHinweis = treffer && /^[A-ZÄÖÜ]/.test(ohneArtikel(treffer)) && /^[a-zäöü]/.test(ohneArtikel($('tIn').value))
           ? `Tipp: „${ohneArtikel(treffer)}“ schreibt man groß – es ist ein Nomen.` : '';
-        zeigeFeedback(r !== 'falsch', q, [r === 'fast' ? 'Fast richtig – achte auf die Schreibweise!' : grossHinweis, r !== 'falsch' && tipps >= 2 ? '💡 Mit 2 Tipps gibt es dafür keine Punkte.' : ''].filter(Boolean).join(' '));
+        zeigeFeedback(r !== 'falsch', q, [hoeren ? `Das englische Wort war: „${q.frage}“.` : '', r === 'fast' ? 'Fast richtig – achte auf die Schreibweise!' : grossHinweis, r !== 'falsch' && tipps >= 2 ? '💡 Mit 2 Tipps gibt es dafür keine Punkte.' : ''].filter(Boolean).join(' '));
       };
       runde.taste = e => { if (e.key === 'Enter' && !$('wBox').hidden) { e.preventDefault(); weiter(); } };
     }
