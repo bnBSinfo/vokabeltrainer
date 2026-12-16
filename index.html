@@ -461,7 +461,7 @@
 <script>
 (() => {
   'use strict';
-  const VERSION = '1.24';
+  const VERSION = '1.25';
   const KEY = 'vokabeltrainer.v1';
   // Wiederholungsabstände pro Fach in Tagen (Fach 1–5)
   const ABSTAND = [0, 0, 1, 3, 7, 14];
@@ -1746,12 +1746,17 @@
     if (l.length < min) { alert('Zu wenige Vokabeln für diese Auswahl. Füge welche hinzu oder ändere Thema/Filter.'); return; }
     if (modus === 'auswahl' && daten.vokabeln.length < 4) { alert('Für Multiple Choice brauchst du mindestens 4 Vokabeln.'); return; }
     const r = $('richtung').value;
-    runde = { modus, karten: l.map(v => ({ v, richtung: r === 'mix' ? (Math.random() < .5 ? 'en-de' : 'de-en') : r })),
+    runde = { modus, karten: l.map((v, i) => ({ v, richtung: richtungFuer(modus, r, i) })),
       i: 0, richtig: 0, falsch: [], fertig: new Set() };
     $('setup').hidden = true; $('quiz').hidden = false; miniFigur(true);
     modus === 'zuordnen' ? zuordnenStart() : frage();
   };
   // ohnePunkte: richtig, aber mit zu vielen Tipps – keine Punkte, das Wort bleibt im selben Fach
+  // Buchstabensalat: immer abwechselnd ein deutsches und ein englisches Wort bauen
+  function richtungFuer(modus, r, i) {
+    if (modus === 'buchstaben') return i % 2 ? 'en-de' : 'de-en';
+    return r === 'mix' ? (Math.random() < .5 ? 'en-de' : 'de-en') : r;
+  }
   function bewerten(v, ok, ohnePunkte) {
     if (ok && ohnePunkte) v.richtig++;
     else if (ok) { v.richtig++; v.fach = Math.min(5, v.fach + 1); }
@@ -1962,7 +1967,7 @@
     runde.taste = null;
     if (falsch.length) $('nochmalFalsch').onclick = () => {
       const r = $('richtung').value, m = runde.modus === 'zuordnen' && falsch.length < 3 ? 'karten' : runde.modus;
-      runde = { modus: m, karten: mischen(falsch).map(v => ({ v, richtung: r === 'mix' ? (Math.random() < .5 ? 'en-de' : 'de-en') : r })), i: 0, richtig: 0, falsch: [] };
+      runde = { modus: m, karten: mischen(falsch).map((v, i) => ({ v, richtung: richtungFuer(m, r, i) })), i: 0, richtig: 0, falsch: [] };
       miniFigur(true);
       m === 'zuordnen' ? zuordnenStart() : frage();
     };
