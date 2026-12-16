@@ -7,6 +7,7 @@ Läuft direkt im Browser: **https://bnbsinfo.github.io/vokabeltrainer/**
 - Je 10 neu eingegebene Wörter: +30 Bonuspunkte für die Figur (Löschen zählt nicht zurück); die Startseite zeigt den Fortschritt
 - Zweites Tier: „🐣 Zweites Tier holen“ – danach landen alle Punkte im Punktetopf und werden frei an die beiden Tiere verteilt (+10, +50, +100, alle). Die Tiere schauen sich an und spielen zusammen (tanzen, abklatschen, kuscheln, Fangen …)
 - Was aus einem neuen Ei wird, bleibt bis Stufe 5 geheim (Name, Aussehen); dann gibt es die Überraschung. Tiere, die schon vorher geschlüpft waren, behalten ihr Aussehen
+- Alles richtig in einer Runde: Die Figuren tanzen miteinander im Kreis
 - Falsche Antwort: Die Figur weint kurz (Tränen, zugekniffene Augen)
 - Hören: Die Figur sagt mit Kinderstimme (Mac: Junior, Windows/Edge: Ana) ein englisches Wort (nochmal, langsam), man schreibt es auf Deutsch
 - Buchstabensalat: immer abwechselnd ein englisches und ein deutsches Wort bauen

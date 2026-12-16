@@ -163,6 +163,17 @@
   .update { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 70; background: var(--purple); color: #fff; border-radius: 18px; padding: 12px 18px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.25); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
   .update button { font: inherit; font-weight: 800; border: none; border-radius: 12px; padding: 8px 14px; background: var(--yellow); color: var(--text); cursor: pointer; }
   .figur3d { position: relative; }
+  /* Kreistanz, wenn in einer Runde alles richtig ist */
+  .tanzkreis { position: relative; width: 300px; height: 310px; margin: 4px auto 10px; }
+  .tanzkreis .kreis { position: absolute; left: 0; right: 0; top: 0; height: 280px; animation: kreisen 4s linear infinite; }
+  .tanzkreis .tanzer { position: absolute; left: 50%; top: 50%; width: 110px; height: 110px; margin: -55px 0 0 -55px; }
+  .tanzkreis .t0 { transform: translateX(-78px); }
+  .tanzkreis .t1 { transform: translateX(78px); }
+  .tanzkreis.solo .t0 { transform: translateX(-60px); }
+  .tanzkreis .gegen { animation: kreisen 4s linear infinite reverse; }
+  .tanzkreis .tanzbild { width: 110px; animation: huepfen .7s ease-in-out infinite; }
+  .tanzkreis p { position: absolute; bottom: 0; left: 0; right: 0; text-align: center; margin: 0; font-weight: 700; }
+  @keyframes kreisen { to { transform: rotate(360deg); } }
   /* Weinen bei falscher Antwort */
   .weint .figur-svg, .weint canvas { animation: schluchzen .45s ease-in-out 4; }
   @keyframes schluchzen { 0%, 100% { transform: none; } 50% { transform: translateY(3px) scale(1.03, .96); } }
@@ -471,7 +482,7 @@
 <script>
 (() => {
   'use strict';
-  const VERSION = '1.31';
+  const VERSION = '1.32';
   const KEY = 'vokabeltrainer.v1';
   // Wiederholungsabstände pro Fach in Tagen (Fach 1–5)
   const ABSTAND = [0, 0, 1, 3, 7, 14];
@@ -2022,13 +2033,21 @@
     const sterne = pz >= 90 ? 3 : pz >= 60 ? 2 : pz > 0 ? 1 : 0;
     if (pz >= 60) konfetti(pz === 100 ? 160 : 80);
     const falsch = [...new Set(runde.falsch)];
-    $('quiz').innerHTML = `<div class="result"><div class="sterne">${'⭐'.repeat(sterne)}${'☆'.repeat(3 - sterne)}</div><div class="big">${pz} %</div><p><strong>${lob}</strong><br>
+    // Alles richtig: die Figuren tanzen miteinander im Kreis
+    const f0 = figur(), tiere = !gesamt || pz < 100 || !f0.farbe ? [] : [[stufeVon(f0.xp), f0.farbe]].concat(zweiTiere() ? [[stufeVon(daten.figur2.xp), daten.figur2.farbe]] : []);
+    const tanz = tiere.length ? `<div class="tanzkreis${tiere.length === 1 ? ' solo' : ''}"><div class="kreis">${tiere.map((t, i) => `<div class="tanzer t${i}"><div class="gegen"><div class="bild tanzbild">${figurBild(t[0], t[1], false)}</div></div></div>`).join('')}</div>
+      <p>💃 Alles richtig – ${tiere.length > 1 ? 'wir tanzen' : 'ich tanze'} vor Freude! 🕺</p></div>` : '';
+    $('quiz').innerHTML = tanz + `<div class="result"><div class="sterne">${'⭐'.repeat(sterne)}${'☆'.repeat(3 - sterne)}</div><div class="big">${pz} %</div><p><strong>${lob}</strong><br>
       <span class="muted">${runde.richtig} von ${gesamt} richtig</span></p></div>${figurBlock}
       ${falsch.length ? `<h2>🔁 Diese Wörter üben wir nochmal</h2><table>${falsch.map(v => `<tr><td><strong>${esc(v.en)}</strong></td><td>${esc(v.de)}</td></tr>`).join('')}</table>` : ''}
       <div class="actions" style="justify-content:center">
         ${falsch.length ? '<button class="btn primary" id="nochmalFalsch">↻ Falsche nochmal</button>' : ''}
         <button class="btn${falsch.length ? '' : ' primary'}" id="neueRunde">Neue Runde</button></div>`;
     runde.taste = null;
+    if (tanz) {
+      const drehen = () => document.querySelectorAll('.tanzbild').forEach(b => { b.classList.remove('t-tanzen'); void b.offsetWidth; b.classList.add('t-tanzen'); });
+      drehen(); const uhr = setInterval(() => document.querySelector('.tanzkreis') ? drehen() : clearInterval(uhr), 2300);
+    }
     if (falsch.length) $('nochmalFalsch').onclick = () => {
       const r = $('richtung').value, m = runde.modus === 'zuordnen' && falsch.length < 3 ? 'karten' : runde.modus;
       runde = { modus: m, karten: mischen(falsch).map((v, i) => ({ v, richtung: richtungFuer(m, r, i) })), i: 0, richtig: 0, falsch: [] };
